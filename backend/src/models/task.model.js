@@ -22,6 +22,14 @@ export const defineTaskModel = (sequelize) => {
         autoIncrement: true,
         allowNull: false,
       },
+      user_id: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+        references: {
+          model: 'users',
+          key: 'id',
+        },
+      },
       title: {
         type: DataTypes.STRING(150),
         allowNull: false,

@@ -18,7 +18,7 @@ const EMPTY_STATS = {
   highPriority: 0,
 };
 
-export default function HomePage() {
+export default function HomePage({ user = null, onLogout = null }) {
   const [tasks, setTasks] = useState([]);
   const [stats, setStats] = useState(EMPTY_STATS);
   const [loadingTasks, setLoadingTasks] = useState(true);
@@ -191,7 +191,11 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      <Header onOpenCreate={handleOpenCreate} />
+      <Header
+        onOpenCreate={handleOpenCreate}
+        user={user}
+        onLogout={onLogout}
+      />
 
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
         {/* Ringkasan Dashboard (FR-01) */}

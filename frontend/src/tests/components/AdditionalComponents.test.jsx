@@ -129,11 +129,16 @@ describe('Component Tests Tambahan — FilterBar, TaskList, Detail, Header, Toas
   it('Header dan Toast merender dan menangani interaksi', async () => {
     const user = userEvent.setup();
     const onOpenCreate = vi.fn();
+    const onLogout = vi.fn();
     const onCloseToast = vi.fn();
 
     render(
       <>
-        <Header onOpenCreate={onOpenCreate} />
+        <Header
+          onOpenCreate={onOpenCreate}
+          user={{ name: 'Muhamad Akmal', email: 'akmal@example.com' }}
+          onLogout={onLogout}
+        />
         <Toast
           toast={{ message: 'Tugas berhasil ditambahkan', type: 'success' }}
           onClose={onCloseToast}
@@ -142,8 +147,12 @@ describe('Component Tests Tambahan — FilterBar, TaskList, Detail, Header, Toas
     );
 
     expect(screen.getByText('Tuntasin')).toBeInTheDocument();
+    expect(screen.getByText('Muhamad Akmal')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Tambah Tugas/i }));
     expect(onOpenCreate).toHaveBeenCalledTimes(1);
+
+    await user.click(screen.getByRole('button', { name: /Keluar dari akun/i }));
+    expect(onLogout).toHaveBeenCalledTimes(1);
 
     expect(screen.getByText('Tugas berhasil ditambahkan')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Tutup notifikasi/i }));

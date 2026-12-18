@@ -6,6 +6,7 @@ const serializeTask = (taskInstance) => {
   const raw = taskInstance.toJSON();
   return {
     id: raw.id,
+    user_id: raw.user_id,
     title: raw.title,
     description: raw.description ?? null,
     priority: raw.priority,
@@ -16,8 +17,8 @@ const serializeTask = (taskInstance) => {
   };
 };
 
-export const getAllTasks = async ({ search, status, priority } = {}) => {
-  const conditions = [];
+export const getAllTasks = async (userId, { search, status, priority } = {}) => {
+  const conditions = [{ user_id: userId }];
 
   if (status) {
     conditions.push({ status });
@@ -36,10 +37,8 @@ export const getAllTasks = async ({ search, status, priority } = {}) => {
     );
   }
 
-  const whereClause = conditions.length > 0 ? { [Op.and]: conditions } : {};
-
   const tasks = await Task.findAll({
-    where: whereClause,
+    where: { [Op.and]: conditions },
     order: [
       ['created_at', 'DESC'],
       ['id', 'DESC'],
@@ -49,16 +48,17 @@ export const getAllTasks = async ({ search, status, priority } = {}) => {
   return tasks.map(serializeTask);
 };
 
-export const getTaskById = async (id) => {
-  const task = await Task.findByPk(id);
+export const getTaskById = async (userId, id) => {
+  const task = await Task.findOne({ where: { id, user_id: userId } });
   if (!task) {
     throw new AppError(404, 'Tugas tidak ditemukan');
   }
   return serializeTask(task);
 };
 
-export const createTask = async (payload) => {
+export const createTask = async (userId, payload) => {
   const task = await Task.create({
+    user_id: userId,
     title: payload.title,
     description: payload.description,
     priority: payload.priority,
@@ -69,8 +69,8 @@ export const createTask = async (payload) => {
   return serializeTask(task);
 };
 
-export const updateTask = async (id, payload) => {
-  const task = await Task.findByPk(id);
+export const updateTask = async (userId, id, payload) => {
+  const task = await Task.findOne({ where: { id, user_id: userId } });
   if (!task) {
     throw new AppError(404, 'Tugas tidak ditemukan');
   }
@@ -86,8 +86,8 @@ export const updateTask = async (id, payload) => {
   return serializeTask(task);
 };
 
-export const updateTaskStatus = async (id, status) => {
-  const task = await Task.findByPk(id);
+export const updateTaskStatus = async (userId, id, status) => {
+  const task = await Task.findOne({ where: { id, user_id: userId } });
   if (!task) {
     throw new AppError(404, 'Tugas tidak ditemukan');
   }
@@ -96,8 +96,8 @@ export const updateTaskStatus = async (id, status) => {
   return serializeTask(task);
 };
 
-export const deleteTask = async (id) => {
-  const task = await Task.findByPk(id);
+export const deleteTask = async (userId, id) => {
+  const task = await Task.findOne({ where: { id, user_id: userId } });
   if (!task) {
     throw new AppError(404, 'Tugas tidak ditemukan');
   }
@@ -106,12 +106,12 @@ export const deleteTask = async (id) => {
   return { id: task.id };
 };
 
-export const getTaskStats = async () => {
+export const getTaskStats = async (userId) => {
   const [total, pending, completed, highPriority] = await Promise.all([
-    Task.count(),
-    Task.count({ where: { status: 'PENDING' } }),
-    Task.count({ where: { status: 'COMPLETED' } }),
-    Task.count({ where: { priority: 'HIGH' } }),
+    Task.count({ where: { user_id: userId } }),
+    Task.count({ where: { user_id: userId, status: 'PENDING' } }),
+    Task.count({ where: { user_id: userId, status: 'COMPLETED' } }),
+    Task.count({ where: { user_id: userId, priority: 'HIGH' } }),
   ]);
 
   return {

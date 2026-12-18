@@ -2,7 +2,7 @@ import * as taskService from '../services/task.service.js';
 
 export const getTasks = async (req, res, next) => {
   try {
-    const tasks = await taskService.getAllTasks(req.taskFilters);
+    const tasks = await taskService.getAllTasks(req.user.id, req.taskFilters);
     return res.status(200).json({
       success: true,
       message: 'Daftar tugas berhasil diambil',
@@ -13,9 +13,9 @@ export const getTasks = async (req, res, next) => {
   }
 };
 
-export const getTaskStats = async (_req, res, next) => {
+export const getTaskStats = async (req, res, next) => {
   try {
-    const stats = await taskService.getTaskStats();
+    const stats = await taskService.getTaskStats(req.user.id);
     return res.status(200).json({
       success: true,
       message: 'Statistik tugas berhasil diambil',
@@ -28,7 +28,7 @@ export const getTaskStats = async (_req, res, next) => {
 
 export const getTaskDetail = async (req, res, next) => {
   try {
-    const task = await taskService.getTaskById(req.taskId);
+    const task = await taskService.getTaskById(req.user.id, req.taskId);
     return res.status(200).json({
       success: true,
       message: 'Detail tugas berhasil diambil',
@@ -41,7 +41,7 @@ export const getTaskDetail = async (req, res, next) => {
 
 export const createTask = async (req, res, next) => {
   try {
-    const task = await taskService.createTask(req.validatedBody);
+    const task = await taskService.createTask(req.user.id, req.validatedBody);
     return res.status(201).json({
       success: true,
       message: 'Tugas berhasil ditambahkan',
@@ -54,7 +54,11 @@ export const createTask = async (req, res, next) => {
 
 export const updateTask = async (req, res, next) => {
   try {
-    const task = await taskService.updateTask(req.taskId, req.validatedBody);
+    const task = await taskService.updateTask(
+      req.user.id,
+      req.taskId,
+      req.validatedBody
+    );
     return res.status(200).json({
       success: true,
       message: 'Tugas berhasil diperbarui',
@@ -68,6 +72,7 @@ export const updateTask = async (req, res, next) => {
 export const updateTaskStatus = async (req, res, next) => {
   try {
     const task = await taskService.updateTaskStatus(
+      req.user.id,
       req.taskId,
       req.validatedBody.status
     );
@@ -83,7 +88,7 @@ export const updateTaskStatus = async (req, res, next) => {
 
 export const deleteTask = async (req, res, next) => {
   try {
-    const result = await taskService.deleteTask(req.taskId);
+    const result = await taskService.deleteTask(req.user.id, req.taskId);
     return res.status(200).json({
       success: true,
       message: 'Tugas berhasil dihapus',

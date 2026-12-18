@@ -37,7 +37,14 @@ export const errorHandler = (err, _req, res, _next) => {
     return res.status(err.statusCode).json(payload);
   }
 
-  // Error validasi Sequelize
+  // Error validasi & unique constraint Sequelize
+  if (err?.name === 'SequelizeUniqueConstraintError') {
+    return res.status(409).json({
+      success: false,
+      message: 'Data sudah terdaftar',
+    });
+  }
+
   if (
     err?.name === 'SequelizeValidationError' ||
     err?.name === 'SequelizeDatabaseError'

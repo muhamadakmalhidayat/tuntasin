@@ -69,11 +69,26 @@ export const initDatabase = async ({ force = false } = {}) => {
   await sequelize.authenticate();
   await sequelize.sync({ force });
 
-  // Tambahkan CHECK constraint di PostgreSQL asli (pg-mem sudah mendukung constraint dasar via Sequelize)
+  // Tambahkan kolom user_id (untuk DB yang sudah ada) & CHECK constraint di PostgreSQL asli
   if (!isInMemoryTestDb()) {
     await sequelize.query(`
       DO $$
       BEGIN
+        IF NOT EXISTS (
+          SELECT 1 FROM information_schema.columns
+          WHERE table_name = 'tasks' AND column_name = 'user_id'
+        ) THEN
+          ALTER TABLE tasks ADD COLUMN user_id INTEGER;
+        END IF;
+
+        IF NOT EXISTS (
+          SELECT 1 FROM pg_constraint WHERE conname = 'tasks_user_id_fkey'
+        ) THEN
+          ALTER TABLE tasks
+          ADD CONSTRAINT tasks_user_id_fkey
+          FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+        END IF;
+
         IF NOT EXISTS (
           SELECT 1 FROM pg_constraint WHERE conname = 'tasks_priority_check'
         ) THEN
@@ -98,6 +113,8 @@ export const initDatabase = async ({ force = false } = {}) => {
           CHECK (LENGTH(TRIM(title)) > 0);
         END IF;
       END $$;
+
+      CREATE INDEX IF NOT EXISTS idx_tasks_user_id ON tasks (user_id);
     `);
   }
 };

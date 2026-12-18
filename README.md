@@ -6,6 +6,7 @@
 
 ## Fitur Utama (MVP)
 
+- **Autentikasi Pengguna & Isolasi Data:** Fitur registrasi (`Daftar Akun`), login (`Masuk`), sesi JWT aman, serta pemisahan data tugas dan statistik per pengguna (`user_id`).
 - **Dashboard Statistik (`FR-01`):** Menampilkan total tugas, jumlah belum selesai (`PENDING`), jumlah selesai (`COMPLETED`), jumlah prioritas tinggi (`HIGH`), serta persentase progres penyelesaian langsung dari PostgreSQL.
 - **Manajemen Tugas Lengkap (`FR-02` – `FR-06`):** Tambah tugas, daftar tugas, modal detail tugas, edit tugas, dan hapus tugas dengan dialog konfirmasi.
 - **Status, Prioritas, & Deadline (`FR-07` – `FR-09`):** Ubah status cepat (`PENDING` ↔ `COMPLETED`), prioritas (`LOW`, `MEDIUM`, `HIGH`), serta tenggat waktu opsional dengan indikator keterlambatan.
@@ -117,6 +118,8 @@ DB_USER=postgres
 DB_PASSWORD=postgres
 DB_SSL=false
 FRONTEND_URL=http://localhost:5173
+JWT_SECRET=ganti-dengan-jwt-secret-yang-panjang-dan-acak
+JWT_EXPIRES_IN=7d
 ```
 
 **Frontend (`frontend/.env`):** salin dari `frontend/.env.example`
@@ -155,13 +158,16 @@ Base URL lokal: `http://localhost:5000/api`
 | Method | Endpoint | Fungsi | Status Sukses |
 |---|---|---|---|
 | `GET` | `/health` | Memeriksa kesehatan backend & status koneksi DB | `200` |
-| `GET` | `/tasks` | Mengambil daftar tugas (mendukung `?search=&status=&priority=`) | `200` |
-| `GET` | `/tasks/stats` | Mengambil ringkasan statistik dashboard dari PostgreSQL | `200` |
-| `GET` | `/tasks/:id` | Mengambil detail tugas berdasarkan ID | `200` |
-| `POST` | `/tasks` | Membuat tugas baru | `201` |
-| `PUT` | `/tasks/:id` | Memperbarui seluruh informasi tugas | `200` |
-| `PATCH` | `/tasks/:id/status` | Mengubah status tugas (`PENDING` / `COMPLETED`) | `200` |
-| `DELETE` | `/tasks/:id` | Menghapus tugas | `200` |
+| `POST` | `/auth/register` | Mendaftarkan akun pengguna baru & mengembalikan JWT | `201` |
+| `POST` | `/auth/login` | Login pengguna & mengembalikan JWT | `200` |
+| `GET` | `/auth/me` | Mengambil profil pengguna yang sedang login *(Bearer token)* | `200` |
+| `GET` | `/tasks` | Mengambil daftar tugas milik pengguna *(Bearer token, `?search=&status=&priority=`)* | `200` |
+| `GET` | `/tasks/stats` | Mengambil ringkasan statistik dashboard milik pengguna *(Bearer token)* | `200` |
+| `GET` | `/tasks/:id` | Mengambil detail tugas milik pengguna *(Bearer token)* | `200` |
+| `POST` | `/tasks` | Membuat tugas baru *(Bearer token)* | `201` |
+| `PUT` | `/tasks/:id` | Memperbarui seluruh informasi tugas *(Bearer token)* | `200` |
+| `PATCH` | `/tasks/:id/status` | Mengubah status tugas (`PENDING` / `COMPLETED`) *(Bearer token)* | `200` |
+| `DELETE` | `/tasks/:id` | Menghapus tugas *(Bearer token)* | `200` |
 
 ---
 
@@ -222,7 +228,8 @@ Aplikasi ini sudah dilengkapi `backend/railway.json` dan `frontend/railway.json`
   NODE_ENV=production
   PORT=5000
   DATABASE_URL=${{Postgres.DATABASE_URL}}
-  DB_SSL=true
+  JWT_SECRET=isi-dengan-string-acak-minimal-32-karakter
+  JWT_EXPIRES_IN=7d
   FRONTEND_URL=https://your-frontend-domain.up.railway.app
   ```
   *(Jika menggunakan koneksi internal `DATABASE_PRIVATE_URL` yang tidak memakai SSL, set `DB_SSL=false`.)*
@@ -238,6 +245,6 @@ Aplikasi ini sudah dilengkapi `backend/railway.json` dan `frontend/railway.json`
 
 ---
 
-## Catatan Keamanan MVP
+## Keamanan & Isolasi Data
 
-Sesuai ruang lingkup PRD MVP, aplikasi ini belum menyertakan autentikasi pengguna sehingga tidak memisahkan data antar pengguna. Pertimbangkan pembatasan akses atau penambahan autentikasi sebelum digunakan untuk data sensitif di lingkungan publik.
+Setiap akun pengguna memiliki password yang di-hash menggunakan `bcryptjs`, sesi terautentikasi menggunakan JWT (`jsonwebtoken`), dan seluruh endpoint `/api/tasks` terproteksi sehingga setiap pengguna hanya dapat melihat dan mengelola tugas miliknya sendiri. Pastikan Anda mengatur `JWT_SECRET` yang kuat pada Railway Variables sebelum aplikasi digunakan secara publik.

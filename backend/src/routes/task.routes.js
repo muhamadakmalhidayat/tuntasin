@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import * as taskController from '../controllers/task.controller.js';
+import { authenticate } from '../middlewares/authMiddleware.js';
 import {
   validateCreateTaskBody,
   validateTaskIdParam,
@@ -9,6 +10,9 @@ import {
 } from '../middlewares/validateTask.js';
 
 const router = Router();
+
+// Seluruh endpoint tugas mewajibkan pengguna login agar data terpisah antar pengguna
+router.use(authenticate);
 
 // PENTING: /stats harus didefinisikan sebelum /:id agar tidak tertangkap sebagai parameter :id
 router.get('/stats', taskController.getTaskStats);

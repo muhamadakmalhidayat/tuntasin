@@ -1,5 +1,6 @@
+import bcrypt from 'bcryptjs';
 import { initDatabase, sequelize } from './database.js';
-import { Task } from '../models/index.js';
+import { Task, User } from '../models/index.js';
 
 const sampleTasks = [
   {
@@ -31,13 +32,35 @@ const sampleTasks = [
 const runSeed = async () => {
   try {
     await initDatabase();
-    const existingCount = await Task.count();
-    if (existingCount === 0) {
-      await Task.bulkCreate(sampleTasks);
-      console.log('[DB Seed] 3 contoh tugas dari PRD berhasil ditambahkan.');
+
+    let demoUser = await User.findOne({
+      where: { email: 'demo@tuntasin.app' },
+    });
+
+    if (!demoUser) {
+      const passwordHash = await bcrypt.hash('demo12345', 10);
+      demoUser = await User.create({
+        name: 'Pengguna Demo',
+        email: 'demo@tuntasin.app',
+        password_hash: passwordHash,
+      });
+      console.log(
+        '[DB Seed] Akun demo dibuat (email: demo@tuntasin.app / pass: demo12345).'
+      );
+    }
+
+    const userTaskCount = await Task.count({
+      where: { user_id: demoUser.id },
+    });
+
+    if (userTaskCount === 0) {
+      await Task.bulkCreate(
+        sampleTasks.map((task) => ({ ...task, user_id: demoUser.id }))
+      );
+      console.log('[DB Seed] 3 contoh tugas untuk akun demo berhasil ditambahkan.');
     } else {
       console.log(
-        `[DB Seed] Tabel tasks sudah berisi ${existingCount} data, seed dilewati.`
+        `[DB Seed] Akun demo sudah memiliki ${userTaskCount} tugas, seed dilewati.`
       );
     }
   } catch (error) {

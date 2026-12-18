@@ -2,15 +2,27 @@ import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import app from '../../../app.js';
 import { initDatabase } from '../../config/database.js';
-import { Task, sequelize } from '../../models/index.js';
+import { Task, User, sequelize } from '../../models/index.js';
 
 describe('Backend Integration Tests — Tuntasin REST API (IT-01 s.d. IT-10)', () => {
+  let authToken = '';
+  let userId = null;
+
   beforeAll(async () => {
     await initDatabase({ force: true });
   });
 
   beforeEach(async () => {
-    await Task.destroy({ where: {}, truncate: true, restartIdentity: true });
+    await Task.destroy({ where: {} });
+    await User.destroy({ where: {} });
+
+    const registerRes = await request(app).post('/api/auth/register').send({
+      name: 'Tester Tuntasin',
+      email: 'tester@tuntasin.app',
+      password: 'password123',
+    });
+    authToken = registerRes.body.data.token;
+    userId = registerRes.body.data.user.id;
   });
 
   afterAll(async () => {
@@ -26,7 +38,10 @@ describe('Backend Integration Tests — Tuntasin REST API (IT-01 s.d. IT-10)', (
       status: 'PENDING',
     };
 
-    const res = await request(app).post('/api/tasks').send(payload);
+    const res = await request(app)
+      .post('/api/tasks')
+      .set('Authorization', `Bearer ${authToken}`)
+      .send(payload);
 
     expect(res.status).toBe(201);
     expect(res.body.success).toBe(true);
@@ -37,6 +52,7 @@ describe('Backend Integration Tests — Tuntasin REST API (IT-01 s.d. IT-10)', (
       priority: 'HIGH',
       due_date: '2026-12-25',
       status: 'PENDING',
+      user_id: userId,
     });
     expect(res.body.data.id).toBeTypeOf('number');
   });
@@ -44,6 +60,7 @@ describe('Backend Integration Tests — Tuntasin REST API (IT-01 s.d. IT-10)', (
   it('IT-02: GET /api/tasks mengembalikan daftar tugas (termasuk pencarian dan filter)', async () => {
     await Task.bulkCreate([
       {
+        user_id: userId,
         title: 'Mengerjakan tugas pengujian perangkat lunak',
         description: 'Unit & integration test',
         priority: 'HIGH',
@@ -51,6 +68,7 @@ describe('Backend Integration Tests — Tuntasin REST API (IT-01 s.d. IT-10)', (
         status: 'PENDING',
       },
       {
+        user_id: userId,
         title: 'Membaca materi kuliah',
         description: null,
         priority: 'MEDIUM',
@@ -58,6 +76,7 @@ describe('Backend Integration Tests — Tuntasin REST API (IT-01 s.d. IT-10)', (
         status: 'COMPLETED',
       },
       {
+        user_id: userId,
         title: 'Menyiapkan presentasi pengujian',
         description: 'Slide presentasi',
         priority: 'LOW',
@@ -66,21 +85,25 @@ describe('Backend Integration Tests — Tuntasin REST API (IT-01 s.d. IT-10)', (
       },
     ]);
 
-    const allRes = await request(app).get('/api/tasks');
+    const allRes = await request(app)
+      .get('/api/tasks')
+      .set('Authorization', `Bearer ${authToken}`);
     expect(allRes.status).toBe(200);
     expect(allRes.body.success).toBe(true);
     expect(allRes.body.data).toHaveLength(3);
 
     // Filter status COMPLETED
-    const completedRes = await request(app).get('/api/tasks?status=COMPLETED');
+    const completedRes = await request(app)
+      .get('/api/tasks?status=COMPLETED')
+      .set('Authorization', `Bearer ${authToken}`);
     expect(completedRes.status).toBe(200);
     expect(completedRes.body.data).toHaveLength(1);
     expect(completedRes.body.data[0].title).toBe('Membaca materi kuliah');
 
     // Pencarian + filter prioritas bersamaan
-    const combinedRes = await request(app).get(
-      '/api/tasks?search=pengujian&priority=HIGH&status=PENDING'
-    );
+    const combinedRes = await request(app)
+      .get('/api/tasks?search=pengujian&priority=HIGH&status=PENDING')
+      .set('Authorization', `Bearer ${authToken}`);
     expect(combinedRes.status).toBe(200);
     expect(combinedRes.body.data).toHaveLength(1);
     expect(combinedRes.body.data[0].title).toBe(
@@ -90,6 +113,7 @@ describe('Backend Integration Tests — Tuntasin REST API (IT-01 s.d. IT-10)', (
 
   it('IT-03: GET /api/tasks/:id untuk ID valid mengembalikan detail tugas (200)', async () => {
     const created = await Task.create({
+      user_id: userId,
       title: 'Membaca materi kuliah',
       description: 'Bab 5 REST API',
       priority: 'MEDIUM',
@@ -97,7 +121,9 @@ describe('Backend Integration Tests — Tuntasin REST API (IT-01 s.d. IT-10)', (
       status: 'PENDING',
     });
 
-    const res = await request(app).get(`/api/tasks/${created.id}`);
+    const res = await request(app)
+      .get(`/api/tasks/${created.id}`)
+      .set('Authorization', `Bearer ${authToken}`);
 
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
@@ -107,6 +133,7 @@ describe('Backend Integration Tests — Tuntasin REST API (IT-01 s.d. IT-10)', (
 
   it('IT-04: PUT /api/tasks/:id memperbarui data tugas dan menyimpannya ke database (200)', async () => {
     const created = await Task.create({
+      user_id: userId,
       title: 'Tugas Lama',
       description: 'Deskripsi awal',
       priority: 'LOW',
@@ -114,13 +141,16 @@ describe('Backend Integration Tests — Tuntasin REST API (IT-01 s.d. IT-10)', (
       status: 'PENDING',
     });
 
-    const res = await request(app).put(`/api/tasks/${created.id}`).send({
-      title: 'Tugas Diperbarui',
-      description: 'Deskripsi baru',
-      priority: 'HIGH',
-      due_date: '2026-12-30',
-      status: 'COMPLETED',
-    });
+    const res = await request(app)
+      .put(`/api/tasks/${created.id}`)
+      .set('Authorization', `Bearer ${authToken}`)
+      .send({
+        title: 'Tugas Diperbarui',
+        description: 'Deskripsi baru',
+        priority: 'HIGH',
+        due_date: '2026-12-30',
+        status: 'COMPLETED',
+      });
 
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
@@ -140,6 +170,7 @@ describe('Backend Integration Tests — Tuntasin REST API (IT-01 s.d. IT-10)', (
 
   it('IT-05: PATCH /api/tasks/:id/status mengubah status tugas (200)', async () => {
     const created = await Task.create({
+      user_id: userId,
       title: 'Latihan Vitest',
       priority: 'MEDIUM',
       status: 'PENDING',
@@ -147,6 +178,7 @@ describe('Backend Integration Tests — Tuntasin REST API (IT-01 s.d. IT-10)', (
 
     const res = await request(app)
       .patch(`/api/tasks/${created.id}/status`)
+      .set('Authorization', `Bearer ${authToken}`)
       .send({ status: 'COMPLETED' });
 
     expect(res.status).toBe(200);
@@ -155,6 +187,7 @@ describe('Backend Integration Tests — Tuntasin REST API (IT-01 s.d. IT-10)', (
 
     const reverted = await request(app)
       .patch(`/api/tasks/${created.id}/status`)
+      .set('Authorization', `Bearer ${authToken}`)
       .send({ status: 'PENDING' });
     expect(reverted.status).toBe(200);
     expect(reverted.body.data.status).toBe('PENDING');
@@ -162,38 +195,51 @@ describe('Backend Integration Tests — Tuntasin REST API (IT-01 s.d. IT-10)', (
 
   it('IT-06: DELETE /api/tasks/:id menghapus tugas dari database (200)', async () => {
     const created = await Task.create({
+      user_id: userId,
       title: 'Tugas untuk dihapus',
       priority: 'LOW',
       status: 'PENDING',
     });
 
-    const delRes = await request(app).delete(`/api/tasks/${created.id}`);
+    const delRes = await request(app)
+      .delete(`/api/tasks/${created.id}`)
+      .set('Authorization', `Bearer ${authToken}`);
     expect(delRes.status).toBe(200);
     expect(delRes.body.success).toBe(true);
     expect(delRes.body.data).toEqual({ id: created.id });
 
-    const checkRes = await request(app).get(`/api/tasks/${created.id}`);
+    const checkRes = await request(app)
+      .get(`/api/tasks/${created.id}`)
+      .set('Authorization', `Bearer ${authToken}`);
     expect(checkRes.status).toBe(404);
   });
 
   it('IT-07: request dengan ID yang tidak tersedia mengembalikan 404', async () => {
-    const getRes = await request(app).get('/api/tasks/99999');
+    const getRes = await request(app)
+      .get('/api/tasks/99999')
+      .set('Authorization', `Bearer ${authToken}`);
     expect(getRes.status).toBe(404);
     expect(getRes.body.success).toBe(false);
 
-    const putRes = await request(app).put('/api/tasks/99999').send({
-      title: 'Tidak ada',
-      priority: 'LOW',
-      status: 'PENDING',
-    });
+    const putRes = await request(app)
+      .put('/api/tasks/99999')
+      .set('Authorization', `Bearer ${authToken}`)
+      .send({
+        title: 'Tidak ada',
+        priority: 'LOW',
+        status: 'PENDING',
+      });
     expect(putRes.status).toBe(404);
 
     const patchRes = await request(app)
       .patch('/api/tasks/99999/status')
+      .set('Authorization', `Bearer ${authToken}`)
       .send({ status: 'COMPLETED' });
     expect(patchRes.status).toBe(404);
 
-    const delRes = await request(app).delete('/api/tasks/99999');
+    const delRes = await request(app)
+      .delete('/api/tasks/99999')
+      .set('Authorization', `Bearer ${authToken}`);
     expect(delRes.status).toBe(404);
 
     const unknownRoute = await request(app).get('/api/tidak-ada');
@@ -203,38 +249,48 @@ describe('Backend Integration Tests — Tuntasin REST API (IT-01 s.d. IT-10)', (
   it('IT-08: POST/PUT/PATCH/GET dengan input tidak valid mengembalikan 400', async () => {
     const blankTitle = await request(app)
       .post('/api/tasks')
+      .set('Authorization', `Bearer ${authToken}`)
       .send({ title: '   ', priority: 'HIGH' });
     expect(blankTitle.status).toBe(400);
     expect(blankTitle.body.success).toBe(false);
 
     const tooLongTitle = await request(app)
       .post('/api/tasks')
+      .set('Authorization', `Bearer ${authToken}`)
       .send({ title: 'X'.repeat(151), priority: 'HIGH' });
     expect(tooLongTitle.status).toBe(400);
 
     const badPriority = await request(app)
       .post('/api/tasks')
+      .set('Authorization', `Bearer ${authToken}`)
       .send({ title: 'Valid', priority: 'SUPER' });
     expect(badPriority.status).toBe(400);
 
-    const badId = await request(app).get('/api/tasks/bukan-angka');
+    const badId = await request(app)
+      .get('/api/tasks/bukan-angka')
+      .set('Authorization', `Bearer ${authToken}`);
     expect(badId.status).toBe(400);
 
-    const badFilter = await request(app).get('/api/tasks?status=WRONG');
+    const badFilter = await request(app)
+      .get('/api/tasks?status=WRONG')
+      .set('Authorization', `Bearer ${authToken}`);
     expect(badFilter.status).toBe(400);
 
     const badPut = await request(app)
       .put('/api/tasks/1')
+      .set('Authorization', `Bearer ${authToken}`)
       .send({ title: '', priority: 'INVALID' });
     expect(badPut.status).toBe(400);
 
     const badPatch = await request(app)
       .patch('/api/tasks/1/status')
+      .set('Authorization', `Bearer ${authToken}`)
       .send({ status: 'UNKNOWN' });
     expect(badPatch.status).toBe(400);
 
     const badJson = await request(app)
       .post('/api/tasks')
+      .set('Authorization', `Bearer ${authToken}`)
       .set('Content-Type', 'application/json')
       .send('{"title":');
     expect(badJson.status).toBe(400);
@@ -243,13 +299,15 @@ describe('Backend Integration Tests — Tuntasin REST API (IT-01 s.d. IT-10)', (
 
   it('IT-09: GET /api/tasks/stats mengembalikan statistik akurat sesuai isi database', async () => {
     await Task.bulkCreate([
-      { title: 'Tugas 1', priority: 'HIGH', status: 'PENDING' },
-      { title: 'Tugas 2', priority: 'MEDIUM', status: 'COMPLETED' },
-      { title: 'Tugas 3', priority: 'HIGH', status: 'COMPLETED' },
-      { title: 'Tugas 4', priority: 'LOW', status: 'PENDING' },
+      { user_id: userId, title: 'Tugas 1', priority: 'HIGH', status: 'PENDING' },
+      { user_id: userId, title: 'Tugas 2', priority: 'MEDIUM', status: 'COMPLETED' },
+      { user_id: userId, title: 'Tugas 3', priority: 'HIGH', status: 'COMPLETED' },
+      { user_id: userId, title: 'Tugas 4', priority: 'LOW', status: 'PENDING' },
     ]);
 
-    const res = await request(app).get('/api/tasks/stats');
+    const res = await request(app)
+      .get('/api/tasks/stats')
+      .set('Authorization', `Bearer ${authToken}`);
 
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);

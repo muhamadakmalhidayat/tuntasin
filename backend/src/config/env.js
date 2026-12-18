@@ -36,6 +36,12 @@ export const env = {
   dbUser: process.env.DB_USER || 'postgres',
   dbPassword: process.env.DB_PASSWORD || 'postgres',
   dbSsl: parseBoolean(process.env.DB_SSL, inferDbSslDefault()),
+  jwtSecret:
+    process.env.JWT_SECRET ||
+    (process.env.NODE_ENV === 'test'
+      ? 'tuntasin-test-jwt-secret'
+      : 'tuntasin-dev-jwt-secret-ganti-di-production'),
+  jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   frontendUrls: (process.env.FRONTEND_URL || 'http://localhost:5173')
     .split(',')
     .map((origin) => origin.trim())

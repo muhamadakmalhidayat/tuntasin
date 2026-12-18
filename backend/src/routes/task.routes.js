@@ -2,6 +2,7 @@ import { Router } from 'express';
 import * as taskController from '../controllers/task.controller.js';
 import { authenticate } from '../middlewares/authMiddleware.js';
 import {
+  validateBulkStatusBody,
   validateCreateTaskBody,
   validateTaskIdParam,
   validateTaskQuery,
@@ -14,8 +15,13 @@ const router = Router();
 // Seluruh endpoint tugas mewajibkan pengguna login agar data terpisah antar pengguna
 router.use(authenticate);
 
-// PENTING: /stats harus didefinisikan sebelum /:id agar tidak tertangkap sebagai parameter :id
+// PENTING: /stats dan /bulk-status harus didefinisikan sebelum /:id
 router.get('/stats', taskController.getTaskStats);
+router.patch(
+  '/bulk-status',
+  validateBulkStatusBody,
+  taskController.bulkUpdateTaskStatus
+);
 
 router.get('/', validateTaskQuery, taskController.getTasks);
 router.post('/', validateCreateTaskBody, taskController.createTask);

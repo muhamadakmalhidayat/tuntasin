@@ -18,7 +18,7 @@ describe('Component Tests — TaskForm (CT-01 & CT-02)', () => {
     ).toBeInTheDocument();
   });
 
-  it('CT-02: input menampilkan nilai judul yang diketik dan mengirim data valid saat submit', async () => {
+  it('CT-02: input menampilkan nilai judul, memilih prioritas & tanggal kalender modern, lalu mengirim saat submit', async () => {
     const user = userEvent.setup();
     const handleSubmit = vi.fn().mockResolvedValue();
 
@@ -26,13 +26,17 @@ describe('Component Tests — TaskForm (CT-01 & CT-02)', () => {
 
     const titleInput = screen.getByLabelText(/Judul Tugas/i);
     const descInput = screen.getByLabelText(/Deskripsi/i);
-    const prioritySelect = screen.getByLabelText(/Prioritas/i);
-    const dueDateInput = screen.getByLabelText(/Deadline/i);
 
     await user.type(titleInput, 'Mengerjakan tugas pengujian perangkat lunak');
     await user.type(descInput, 'Fokus pada Vitest dan RTL');
-    await user.selectOptions(prioritySelect, 'HIGH');
-    await user.type(dueDateInput, '2026-12-25');
+
+    // Pilih prioritas HIGH via CustomSelect
+    await user.click(screen.getByLabelText(/Prioritas/i));
+    await user.click(screen.getByRole('option', { name: /Tinggi \(HIGH\)/i }));
+
+    // Pilih tanggal hari ini via DatePicker modern
+    await user.click(screen.getByLabelText(/Deadline/i));
+    await user.click(screen.getByRole('button', { name: /Hari Ini/i }));
 
     expect(titleInput).toHaveValue(
       'Mengerjakan tugas pengujian perangkat lunak'
@@ -41,13 +45,14 @@ describe('Component Tests — TaskForm (CT-01 & CT-02)', () => {
     await user.click(screen.getByRole('button', { name: /Simpan Tugas/i }));
 
     expect(handleSubmit).toHaveBeenCalledTimes(1);
-    expect(handleSubmit).toHaveBeenCalledWith({
-      title: 'Mengerjakan tugas pengujian perangkat lunak',
-      description: 'Fokus pada Vitest dan RTL',
-      priority: 'HIGH',
-      due_date: '2026-12-25',
-      status: 'PENDING',
-    });
+    const submittedPayload = handleSubmit.mock.calls[0][0];
+    expect(submittedPayload.title).toBe(
+      'Mengerjakan tugas pengujian perangkat lunak'
+    );
+    expect(submittedPayload.description).toBe('Fokus pada Vitest dan RTL');
+    expect(submittedPayload.priority).toBe('HIGH');
+    expect(submittedPayload.due_date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(submittedPayload.status).toBe('PENDING');
   });
 
   it('menampilkan pesan error validasi jika judul kosong saat submit', async () => {
@@ -84,8 +89,12 @@ describe('Component Tests — TaskForm (CT-01 & CT-02)', () => {
     expect(screen.getByLabelText(/Judul Tugas/i)).toHaveValue(
       'Presentasi Akhir'
     );
-    expect(screen.getByLabelText(/Prioritas/i)).toHaveValue('HIGH');
-    expect(screen.getByLabelText(/Status Tugas/i)).toHaveValue('COMPLETED');
+    expect(screen.getByLabelText(/Prioritas/i)).toHaveTextContent(
+      /Tinggi \(HIGH\)/i
+    );
+    expect(screen.getByLabelText(/Status Tugas/i)).toHaveTextContent(
+      /Selesai \(COMPLETED\)/i
+    );
     expect(
       screen.getByRole('button', { name: /Simpan Perubahan/i })
     ).toBeInTheDocument();

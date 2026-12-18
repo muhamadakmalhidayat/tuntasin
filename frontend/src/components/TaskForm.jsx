@@ -4,6 +4,27 @@ import {
   MAX_TITLE_LENGTH,
   validateTaskInput,
 } from '../utils/taskUtils';
+import CustomSelect from './CustomSelect';
+import DatePicker from './DatePicker';
+
+const PRIORITY_OPTIONS = [
+  { value: 'LOW', label: 'Rendah (LOW)', dotClass: 'bg-sky-500' },
+  { value: 'MEDIUM', label: 'Sedang (MEDIUM)', dotClass: 'bg-amber-500' },
+  { value: 'HIGH', label: 'Tinggi (HIGH)', dotClass: 'bg-rose-500' },
+];
+
+const STATUS_OPTIONS = [
+  {
+    value: 'PENDING',
+    label: 'Belum Selesai (PENDING)',
+    dotClass: 'bg-amber-500',
+  },
+  {
+    value: 'COMPLETED',
+    label: 'Selesai (COMPLETED)',
+    dotClass: 'bg-emerald-500',
+  },
+];
 
 const createInitialState = (initialData) => ({
   title: initialData?.title || '',
@@ -67,9 +88,9 @@ export default function TaskForm({
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="animate-modal-in space-y-5 rounded-2xl bg-white p-5 shadow-2xl sm:p-6"
+      className="animate-modal-in space-y-4 rounded-t-3xl bg-white p-5 shadow-2xl sm:space-y-5 sm:rounded-2xl sm:p-6"
     >
-      <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
+      <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-3.5 sm:pb-4">
         <div>
           <h2 className="text-lg font-bold text-slate-900">
             {isEditMode ? 'Edit Tugas' : 'Tambah Tugas Baru'}
@@ -85,7 +106,7 @@ export default function TaskForm({
             type="button"
             onClick={onCancel}
             aria-label="Tutup form"
-            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+            className="rounded-lg p-1.5 text-slate-400 transition-all duration-150 hover:bg-slate-100 hover:text-slate-600 active:scale-90"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -160,18 +181,14 @@ export default function TaskForm({
           >
             Prioritas <span className="text-rose-500">*</span>
           </label>
-          <select
+          <CustomSelect
             id="task-priority"
-            name="priority"
+            ariaLabel="Prioritas"
             value={formData.priority}
-            onChange={(e) => handleChange('priority', e.target.value)}
-            aria-invalid={Boolean(errors.priority)}
-            className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-          >
-            <option value="LOW">Rendah (LOW)</option>
-            <option value="MEDIUM">Sedang (MEDIUM)</option>
-            <option value="HIGH">Tinggi (HIGH)</option>
-          </select>
+            options={PRIORITY_OPTIONS}
+            onChange={(val) => handleChange('priority', val)}
+            ariaInvalid={Boolean(errors.priority)}
+          />
           {errors.priority && (
             <p role="alert" className="mt-1.5 text-xs font-medium text-rose-600">
               {errors.priority}
@@ -186,14 +203,12 @@ export default function TaskForm({
           >
             Deadline <span className="font-normal text-slate-400">(opsional)</span>
           </label>
-          <input
+          <DatePicker
             id="task-due-date"
-            name="due_date"
-            type="date"
             value={formData.due_date}
-            onChange={(e) => handleChange('due_date', e.target.value)}
-            aria-invalid={Boolean(errors.due_date)}
-            className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            onChange={(val) => handleChange('due_date', val)}
+            ariaInvalid={Boolean(errors.due_date)}
+            placement="top"
           />
           {errors.due_date && (
             <p role="alert" className="mt-1.5 text-xs font-medium text-rose-600">
@@ -211,16 +226,13 @@ export default function TaskForm({
         >
           Status Tugas
         </label>
-        <select
+        <CustomSelect
           id="task-status"
-          name="status"
+          ariaLabel="Status Tugas"
           value={formData.status}
-          onChange={(e) => handleChange('status', e.target.value)}
-          className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-        >
-          <option value="PENDING">Belum Selesai (PENDING)</option>
-          <option value="COMPLETED">Selesai (COMPLETED)</option>
-        </select>
+          options={STATUS_OPTIONS}
+          onChange={(val) => handleChange('status', val)}
+        />
       </div>
 
       {/* Tombol Aksi */}

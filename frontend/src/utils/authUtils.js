@@ -1,6 +1,40 @@
 const TOKEN_KEY = 'tuntasin_auth_token';
 const USER_KEY = 'tuntasin_auth_user';
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const GMAIL_REGEX = /^[^\s@]+@gmail\.com$/i;
+
+export const MIN_PASSWORD_LENGTH = 8;
+
+export const getPasswordCriteria = (password = '') => ({
+  minLength: password.length >= MIN_PASSWORD_LENGTH,
+  hasUppercase: /[A-Z]/.test(password),
+  hasLowercase: /[a-z]/.test(password),
+  hasNumber: /[0-9]/.test(password),
+  hasSpecial: /[^A-Za-z0-9\s]/.test(password),
+});
+
+export const validateStrongPassword = (password = '') => {
+  if (!password) {
+    return 'Password wajib diisi';
+  }
+  const criteria = getPasswordCriteria(password);
+  if (!criteria.minLength) {
+    return `Password minimal ${MIN_PASSWORD_LENGTH} karakter`;
+  }
+  if (!criteria.hasUppercase) {
+    return 'Password wajib mengandung minimal 1 huruf besar';
+  }
+  if (!criteria.hasLowercase) {
+    return 'Password wajib mengandung minimal 1 huruf kecil';
+  }
+  if (!criteria.hasNumber) {
+    return 'Password wajib mengandung minimal 1 angka';
+  }
+  if (!criteria.hasSpecial) {
+    return 'Password wajib mengandung minimal 1 tanda baca/simbol khusus';
+  }
+  return null;
+};
 
 export const validateLoginInput = (input = {}) => {
   const errors = {};
@@ -41,14 +75,13 @@ export const validateRegisterInput = (input = {}) => {
 
   if (!email) {
     errors.email = 'Email wajib diisi';
-  } else if (!EMAIL_REGEX.test(email)) {
-    errors.email = 'Format email tidak valid';
+  } else if (!GMAIL_REGEX.test(email)) {
+    errors.email = 'Email harus menggunakan domain @gmail.com';
   }
 
-  if (!password) {
-    errors.password = 'Password wajib diisi';
-  } else if (password.length < 6) {
-    errors.password = 'Password minimal 6 karakter';
+  const passwordError = validateStrongPassword(password);
+  if (passwordError) {
+    errors.password = passwordError;
   }
 
   if (confirmPassword !== password) {

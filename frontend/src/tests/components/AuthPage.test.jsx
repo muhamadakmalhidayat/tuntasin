@@ -11,7 +11,7 @@ describe('Component Tests — AuthPage (Login & Register)', () => {
     render(<AuthPage onLogin={onLogin} onRegister={vi.fn()} />);
 
     expect(screen.getByText('Tuntasin')).toBeInTheDocument();
-    expect(screen.getByLabelText(/Email/i)).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('nama@gmail.com')).toBeInTheDocument();
     expect(screen.getByLabelText(/^Password$/i)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Masuk ke Tuntasin/i }));
@@ -27,17 +27,17 @@ describe('Component Tests — AuthPage (Login & Register)', () => {
 
     render(<AuthPage onLogin={onLogin} onRegister={vi.fn()} />);
 
-    await user.type(screen.getByLabelText(/Email/i), 'raka@example.com');
-    await user.type(screen.getByLabelText(/^Password$/i), 'password123');
+    await user.type(screen.getByLabelText(/Email/i), 'messi@gmail.com');
+    await user.type(screen.getByLabelText(/^Password$/i), 'Password123!');
     await user.click(screen.getByRole('button', { name: /Masuk ke Tuntasin/i }));
 
     expect(onLogin).toHaveBeenCalledWith({
-      email: 'raka@example.com',
-      password: 'password123',
+      email: 'messi@gmail.com',
+      password: 'Password123!',
     });
   });
 
-  it('berpindah ke tab Daftar Akun dan mengirim registrasi yang valid', async () => {
+  it('berpindah ke tab Daftar Akun, menampilkan contoh Lionel Messi, dan mengirim registrasi valid', async () => {
     const user = userEvent.setup();
     const onRegister = vi.fn().mockResolvedValue();
 
@@ -45,20 +45,27 @@ describe('Component Tests — AuthPage (Login & Register)', () => {
 
     await user.click(screen.getByRole('tab', { name: /Daftar Akun/i }));
 
-    await user.type(screen.getByLabelText(/Nama Lengkap/i), 'Raka Pratama');
-    await user.type(screen.getByLabelText(/Email/i), 'raka@example.com');
-    await user.type(screen.getByLabelText(/^Password$/i), 'password123');
+    expect(
+      screen.getByPlaceholderText('Contoh: Lionel Messi')
+    ).toBeInTheDocument();
+    expect(
+      screen.getByLabelText(/Syarat keamanan password/i)
+    ).toBeInTheDocument();
+
+    await user.type(screen.getByLabelText(/Nama Lengkap/i), 'Lionel Messi');
+    await user.type(screen.getByLabelText(/Email/i), 'messi@gmail.com');
+    await user.type(screen.getByLabelText(/^Password$/i), 'Password123!');
     await user.type(
       screen.getByLabelText(/Konfirmasi Password/i),
-      'password123'
+      'Password123!'
     );
 
     await user.click(screen.getByRole('button', { name: /Daftar Sekarang/i }));
 
     expect(onRegister).toHaveBeenCalledWith({
-      name: 'Raka Pratama',
-      email: 'raka@example.com',
-      password: 'password123',
+      name: 'Lionel Messi',
+      email: 'messi@gmail.com',
+      password: 'Password123!',
     });
   });
 
@@ -70,8 +77,8 @@ describe('Component Tests — AuthPage (Login & Register)', () => {
 
     render(<AuthPage onLogin={onLogin} onRegister={vi.fn()} />);
 
-    await user.type(screen.getByLabelText(/Email/i), 'raka@example.com');
-    await user.type(screen.getByLabelText(/^Password$/i), 'salah123');
+    await user.type(screen.getByLabelText(/Email/i), 'messi@gmail.com');
+    await user.type(screen.getByLabelText(/^Password$/i), 'Salah123!');
     await user.click(screen.getByRole('button', { name: /Masuk ke Tuntasin/i }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
@@ -79,19 +86,9 @@ describe('Component Tests — AuthPage (Login & Register)', () => {
     );
   });
 
-  it('menampilkan initialNotice, toggle lihat/sembunyikan password, dan validasi form daftar', async () => {
+  it('toggle lihat/sembunyikan password dan menampilkan validasi registrasi non-@gmail.com', async () => {
     const user = userEvent.setup();
-    render(
-      <AuthPage
-        onLogin={vi.fn()}
-        onRegister={vi.fn()}
-        initialNotice="Sesi Anda telah berakhir."
-      />
-    );
-
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'Sesi Anda telah berakhir.'
-    );
+    render(<AuthPage onLogin={vi.fn()} onRegister={vi.fn()} />);
 
     const passwordInput = screen.getByLabelText(/^Password$/i);
     expect(passwordInput).toHaveAttribute('type', 'password');
@@ -101,7 +98,11 @@ describe('Component Tests — AuthPage (Login & Register)', () => {
     expect(passwordInput).toHaveAttribute('type', 'text');
 
     await user.click(screen.getByRole('tab', { name: /Daftar Akun/i }));
+    await user.type(screen.getByLabelText(/Nama Lengkap/i), 'Lionel Messi');
+    await user.type(screen.getByLabelText(/Email/i), 'messi@yahoo.com');
     await user.click(screen.getByRole('button', { name: /Daftar Sekarang/i }));
-    expect(screen.getByText(/Nama lengkap wajib diisi/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Email harus menggunakan domain @gmail\.com/i)
+    ).toBeInTheDocument();
   });
 });

@@ -130,6 +130,30 @@ export const validateStatusPayload = (payload = {}) => {
   };
 };
 
+export const validateBulkStatusPayload = (payload = {}) => {
+  const errors = [];
+  const rawIds = Array.isArray(payload?.ids) ? payload.ids : [];
+  const uniqueIds = [...new Set(rawIds.map(parsePositiveIntegerId).filter(Boolean))];
+
+  if (uniqueIds.length === 0) {
+    errors.push('Pilih minimal satu tugas yang valid');
+  }
+
+  if (!isValidStatus(payload?.status)) {
+    errors.push('Status harus bernilai PENDING atau COMPLETED');
+  }
+
+  if (errors.length > 0) {
+    return { isValid: false, errors, sanitized: null };
+  }
+
+  return {
+    isValid: true,
+    errors: [],
+    sanitized: { ids: uniqueIds, status: payload.status },
+  };
+};
+
 export const parsePositiveIntegerId = (rawId) => {
   if (typeof rawId === 'number' && Number.isInteger(rawId) && rawId > 0) {
     return rawId;

@@ -99,6 +99,12 @@ export const taskApi = {
       body: JSON.stringify({ status }),
     }),
 
+  bulkUpdateTaskStatus: (ids, status) =>
+    request('/tasks/bulk-status', {
+      method: 'PATCH',
+      body: JSON.stringify({ ids, status }),
+    }),
+
   deleteTask: (id) =>
     request(`/tasks/${id}`, {
       method: 'DELETE',

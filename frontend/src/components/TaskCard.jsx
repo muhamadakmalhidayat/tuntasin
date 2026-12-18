@@ -1,8 +1,7 @@
 import {
   AlertTriangle,
   Calendar,
-  CheckCircle2,
-  Circle,
+  Check,
   Eye,
   Pencil,
   Trash2,
@@ -16,6 +15,8 @@ import {
 
 export default function TaskCard({
   task,
+  selected = false,
+  onToggleSelect,
   onToggleStatus,
   onEdit,
   onDelete,
@@ -31,46 +32,45 @@ export default function TaskCard({
   return (
     <article
       data-testid={`task-card-${task.id}`}
-      className={`animate-card-in group rounded-2xl border bg-white p-4 shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md sm:p-5 ${
-        isCompleted
-          ? 'border-emerald-200/70 bg-emerald-50/20'
-          : overdue
-            ? 'border-rose-200 bg-white'
-            : 'border-slate-200/80 hover:border-indigo-200'
+      className={`animate-card-in group rounded-2xl border bg-white p-3.5 shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md sm:p-5 ${
+        selected
+          ? 'border-indigo-400 bg-indigo-50/20 ring-2 ring-indigo-500/15'
+          : isCompleted
+            ? 'border-emerald-200/80 bg-emerald-50/20'
+            : overdue
+              ? 'border-rose-200 bg-white'
+              : 'border-slate-200/80 hover:border-indigo-200'
       }`}
     >
-      <div className="flex items-start gap-3.5">
-        {/* Tombol Ubah Status Cepat (FR-07) */}
+      <div className="flex items-start gap-3 sm:gap-3.5">
+        {/* Tombol Lingkaran untuk Memilih Tugas (Multi-Select) */}
         <button
           type="button"
-          onClick={() => onToggleStatus(task)}
-          disabled={isUpdating}
+          role="checkbox"
+          aria-checked={selected}
+          onClick={() => onToggleSelect?.(task.id)}
           aria-label={
-            isCompleted
-              ? `Tandai tugas ${task.title} belum selesai`
-              : `Tandai tugas ${task.title} selesai`
+            selected
+              ? `Batalkan pilihan tugas ${task.title}`
+              : `Pilih tugas ${task.title}`
           }
-          title={isCompleted ? 'Tandai belum selesai' : 'Tandai selesai'}
-          className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-all duration-150 hover:scale-110 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 active:scale-90 disabled:opacity-50 ${
-            isCompleted
-              ? 'text-emerald-600 hover:text-emerald-700'
-              : 'text-slate-300 hover:text-indigo-600'
+          title={selected ? 'Batalkan pilihan' : 'Pilih tugas'}
+          className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-all duration-150 hover:scale-110 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 active:scale-90 ${
+            selected
+              ? 'border-indigo-600 bg-indigo-600 text-white shadow-sm shadow-indigo-600/25'
+              : 'border-slate-300 bg-white text-transparent hover:border-indigo-400 hover:bg-indigo-50/50'
           }`}
         >
-          {isCompleted ? (
-            <CheckCircle2 className="h-6 w-6 fill-emerald-50" aria-hidden="true" />
-          ) : (
-            <Circle className="h-6 w-6" aria-hidden="true" />
-          )}
+          <Check className="h-3.5 w-3.5 stroke-[3]" aria-hidden="true" />
         </button>
 
         {/* Konten Utama Tugas */}
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
             <button
               type="button"
               onClick={() => onViewDetail?.(task)}
-              className={`text-left text-base font-bold leading-snug transition hover:text-indigo-600 focus:outline-none ${
+              className={`text-left text-sm font-bold leading-snug transition hover:text-indigo-600 focus:outline-none sm:text-base ${
                 isCompleted ? 'text-slate-500 line-through' : 'text-slate-900'
               }`}
             >
@@ -79,7 +79,7 @@ export default function TaskCard({
 
             <div className="flex flex-wrap items-center gap-1.5">
               <span
-                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${priorityMeta.badgeClass}`}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold sm:text-xs ${priorityMeta.badgeClass}`}
               >
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${priorityMeta.dotClass}`}
@@ -88,7 +88,7 @@ export default function TaskCard({
                 {priorityMeta.code}
               </span>
               <span
-                className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${statusMeta.badgeClass}`}
+                className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold sm:text-xs ${statusMeta.badgeClass}`}
               >
                 {statusMeta.code}
               </span>
@@ -96,13 +96,13 @@ export default function TaskCard({
           </div>
 
           {task.description && (
-            <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-slate-600">
+            <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-600 sm:text-sm">
               {task.description}
             </p>
           )}
 
           {/* Footer Meta & Tombol Aksi */}
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
+          <div className="mt-3.5 flex flex-col gap-2.5 border-t border-slate-100 pt-3 sm:mt-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap items-center gap-2 text-xs">
               {formattedDueDate ? (
                 <span
@@ -127,7 +127,7 @@ export default function TaskCard({
               )}
             </div>
 
-            <div className="flex w-full flex-wrap items-center gap-1.5 sm:w-auto">
+            <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => onToggleStatus(task)}

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   AlertCircle,
+  Check,
   CheckCheck,
   Eye,
   EyeOff,
@@ -9,15 +10,12 @@ import {
   User,
 } from 'lucide-react';
 import {
+  getPasswordCriteria,
   validateLoginInput,
   validateRegisterInput,
 } from '../utils/authUtils';
 
-export default function AuthPage({
-  onLogin,
-  onRegister,
-  initialNotice = '',
-}) {
+export default function AuthPage({ onLogin, onRegister }) {
   const [mode, setMode] = useState('login');
   const [formData, setFormData] = useState({
     name: '',
@@ -31,6 +29,15 @@ export default function AuthPage({
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const isRegister = mode === 'register';
+  const passwordCriteria = getPasswordCriteria(formData.password);
+
+  const criteriaItems = [
+    { key: 'minLength', label: 'Min. 8 karakter', met: passwordCriteria.minLength },
+    { key: 'hasUppercase', label: 'Huruf besar (A-Z)', met: passwordCriteria.hasUppercase },
+    { key: 'hasLowercase', label: 'Huruf kecil (a-z)', met: passwordCriteria.hasLowercase },
+    { key: 'hasNumber', label: 'Angka (0-9)', met: passwordCriteria.hasNumber },
+    { key: 'hasSpecial', label: 'Simbol (!@#$...)', met: passwordCriteria.hasSpecial },
+  ];
 
   const switchMode = (nextMode) => {
     setMode(nextMode);
@@ -90,23 +97,23 @@ export default function AuthPage({
   };
 
   return (
-    <div className="flex min-h-screen flex-col justify-center bg-slate-50 px-4 py-10 sm:px-6">
-      <div className="mx-auto w-full max-w-md space-y-6">
+    <div className="flex min-h-screen flex-col justify-center bg-slate-50 px-4 py-8 sm:px-6">
+      <div className="mx-auto w-full max-w-md space-y-5 sm:space-y-6">
         {/* Branding Tuntasin */}
         <div className="text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-md shadow-indigo-600/20">
             <CheckCheck className="h-6 w-6" aria-hidden="true" />
           </div>
-          <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-slate-900">
+          <h1 className="mt-3.5 text-2xl font-extrabold tracking-tight text-slate-900">
             Tuntasin
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-xs text-slate-500 sm:text-sm">
             Catat, Prioritaskan, Tuntaskan — ruang tugas pribadi Anda
           </p>
         </div>
 
         {/* Kartu Form Auth */}
-        <div className="animate-modal-in rounded-2xl border border-slate-200/80 bg-white p-6 shadow-soft sm:p-7">
+        <div className="animate-modal-in rounded-2xl border border-slate-200/80 bg-white p-5 shadow-soft sm:p-7">
           {/* Tab Masuk / Daftar */}
           <div
             role="tablist"
@@ -141,15 +148,6 @@ export default function AuthPage({
             </button>
           </div>
 
-          {initialNotice && !serverError && (
-            <div
-              role="status"
-              className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs font-medium text-amber-800"
-            >
-              {initialNotice}
-            </div>
-          )}
-
           {serverError && (
             <div
               role="alert"
@@ -181,7 +179,7 @@ export default function AuthPage({
                     autoComplete="name"
                     value={formData.name}
                     onChange={(e) => handleChange('name', e.target.value)}
-                    placeholder="Contoh: Raka Pratama"
+                    placeholder="Contoh: Lionel Messi"
                     aria-invalid={Boolean(errors.name)}
                     className={`w-full rounded-xl border py-2.5 pl-10 pr-3.5 text-sm text-slate-900 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 ${
                       errors.name
@@ -217,7 +215,7 @@ export default function AuthPage({
                   autoComplete="email"
                   value={formData.email}
                   onChange={(e) => handleChange('email', e.target.value)}
-                  placeholder="nama@email.com"
+                  placeholder="nama@gmail.com"
                   aria-invalid={Boolean(errors.email)}
                   className={`w-full rounded-xl border py-2.5 pl-10 pr-3.5 text-sm text-slate-900 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 ${
                     errors.email
@@ -252,7 +250,11 @@ export default function AuthPage({
                   autoComplete={isRegister ? 'new-password' : 'current-password'}
                   value={formData.password}
                   onChange={(e) => handleChange('password', e.target.value)}
-                  placeholder={isRegister ? 'Minimal 6 karakter' : 'Masukkan password'}
+                  placeholder={
+                    isRegister
+                      ? 'Min. 8 karakter (A-Z, a-z, 0-9, simbol)'
+                      : 'Masukkan password'
+                  }
                   aria-invalid={Boolean(errors.password)}
                   className={`w-full rounded-xl border py-2.5 pl-10 pr-10 text-sm text-slate-900 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 ${
                     errors.password
@@ -279,6 +281,33 @@ export default function AuthPage({
                 <p role="alert" className="mt-1.5 text-xs font-medium text-rose-600">
                   {errors.password}
                 </p>
+              )}
+
+              {isRegister && (
+                <ul
+                  aria-label="Syarat keamanan password"
+                  className="mt-2.5 grid grid-cols-2 gap-1.5 rounded-xl border border-slate-100 bg-slate-50/80 p-2.5 text-[11px]"
+                >
+                  {criteriaItems.map((item) => (
+                    <li
+                      key={item.key}
+                      className={`flex items-center gap-1.5 font-medium transition-colors ${
+                        item.met ? 'text-emerald-700' : 'text-slate-500'
+                      }`}
+                    >
+                      <span
+                        className={`flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full ${
+                          item.met
+                            ? 'bg-emerald-500 text-white'
+                            : 'bg-slate-200 text-transparent'
+                        }`}
+                      >
+                        <Check className="h-2.5 w-2.5 stroke-[3]" aria-hidden="true" />
+                      </span>
+                      <span>{item.label}</span>
+                    </li>
+                  ))}
+                </ul>
               )}
             </div>
 

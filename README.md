@@ -6,9 +6,9 @@
 
 ## Fitur Utama
 
-- **Autentikasi Pengguna:** Daftar akun baru, masuk (login), manajemen sesi berbasis JWT, serta pemisahan data tugas dan statistik untuk setiap pengguna.
+- **Autentikasi Pengguna:** Daftar akun baru (`@gmail.com` dengan password kuat min. 8 karakter kombinasi huruf besar, huruf kecil, angka, dan simbol), masuk (login), manajemen sesi berbasis JWT, serta pemisahan data tugas dan statistik untuk setiap pengguna.
 - **Dashboard Statistik:** Ringkasan total tugas, tugas belum selesai, tugas selesai, prioritas tinggi, serta progress bar persentase penyelesaian.
-- **Manajemen Tugas (CRUD):** Tambah tugas, lihat detail tugas, edit tugas, ubah status (`PENDING` ↔ `COMPLETED`), atur prioritas (`LOW`, `MEDIUM`, `HIGH`), tetapkan tenggat waktu dengan penanda keterlambatan, dan hapus tugas dengan dialog konfirmasi.
+- **Manajemen Tugas (CRUD & Multi-Select):** Tambah tugas, lihat detail tugas, edit tugas, ubah status (`PENDING` ↔ `COMPLETED`), pilih beberapa/semua tugas untuk ditandai selesai sekaligus, atur prioritas (`LOW`, `MEDIUM`, `HIGH`), tetapkan tenggat waktu dengan kalender modern & penanda keterlambatan, dan hapus tugas dengan dialog konfirmasi.
 - **Pencarian & Filter:** Cari tugas berdasarkan judul serta filter berdasarkan status dan prioritas secara bersamaan.
 - **Antarmuka Modern & Responsif:** Nyaman digunakan di desktop maupun mobile, dilengkapi animasi interaksi ringan dan notifikasi pop-up modern.
 
@@ -148,4 +148,5 @@ Base URL lokal: `http://localhost:5000/api`
 - `POST /tasks` — Tambah tugas *(Bearer JWT)*
 - `PUT /tasks/:id` — Edit tugas *(Bearer JWT)*
 - `PATCH /tasks/:id/status` — Ubah status tugas *(Bearer JWT)*
+- `PATCH /tasks/bulk-status` — Ubah status beberapa tugas terpilih sekaligus *(Bearer JWT)*
 - `DELETE /tasks/:id` — Hapus tugas *(Bearer JWT)*

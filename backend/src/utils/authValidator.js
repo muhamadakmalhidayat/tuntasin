@@ -1,10 +1,11 @@
 export const MIN_NAME_LENGTH = 2;
 export const MAX_NAME_LENGTH = 100;
 export const MAX_EMAIL_LENGTH = 150;
-export const MIN_PASSWORD_LENGTH = 6;
+export const MIN_PASSWORD_LENGTH = 8;
 export const MAX_PASSWORD_LENGTH = 100;
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const GMAIL_REGEX = /^[^\s@]+@gmail\.com$/i;
 
 export const normalizeEmail = (email) =>
   typeof email === 'string' ? email.trim().toLowerCase() : '';
@@ -16,6 +17,40 @@ export const isValidEmail = (email) => {
     normalized.length <= MAX_EMAIL_LENGTH &&
     EMAIL_REGEX.test(normalized)
   );
+};
+
+export const isValidGmail = (email) => {
+  const normalized = normalizeEmail(email);
+  return (
+    normalized.length > 0 &&
+    normalized.length <= MAX_EMAIL_LENGTH &&
+    GMAIL_REGEX.test(normalized)
+  );
+};
+
+export const validateStrongPassword = (password) => {
+  if (typeof password !== 'string' || password.length === 0) {
+    return 'Password wajib diisi';
+  }
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    return `Password minimal ${MIN_PASSWORD_LENGTH} karakter`;
+  }
+  if (password.length > MAX_PASSWORD_LENGTH) {
+    return `Password maksimal ${MAX_PASSWORD_LENGTH} karakter`;
+  }
+  if (!/[A-Z]/.test(password)) {
+    return 'Password wajib mengandung minimal 1 huruf besar';
+  }
+  if (!/[a-z]/.test(password)) {
+    return 'Password wajib mengandung minimal 1 huruf kecil';
+  }
+  if (!/[0-9]/.test(password)) {
+    return 'Password wajib mengandung minimal 1 angka';
+  }
+  if (!/[^A-Za-z0-9\s]/.test(password)) {
+    return 'Password wajib mengandung minimal 1 tanda baca/karakter khusus';
+  }
+  return null;
 };
 
 export const validateRegisterPayload = (payload = {}) => {
@@ -41,17 +76,13 @@ export const validateRegisterPayload = (payload = {}) => {
   const email = normalizeEmail(payload.email);
   if (!email) {
     errors.push('Email wajib diisi');
-  } else if (!isValidEmail(email)) {
-    errors.push('Format email tidak valid');
+  } else if (!isValidGmail(email)) {
+    errors.push('Email harus menggunakan format @gmail.com');
   }
 
-  const password = typeof payload.password === 'string' ? payload.password : '';
-  if (!password) {
-    errors.push('Password wajib diisi');
-  } else if (password.length < MIN_PASSWORD_LENGTH) {
-    errors.push(`Password minimal ${MIN_PASSWORD_LENGTH} karakter`);
-  } else if (password.length > MAX_PASSWORD_LENGTH) {
-    errors.push(`Password maksimal ${MAX_PASSWORD_LENGTH} karakter`);
+  const passwordError = validateStrongPassword(payload.password);
+  if (passwordError) {
+    errors.push(passwordError);
   }
 
   if (errors.length > 0) {
@@ -61,7 +92,7 @@ export const validateRegisterPayload = (payload = {}) => {
   return {
     isValid: true,
     errors: [],
-    sanitized: { name, email, password },
+    sanitized: { name, email, password: payload.password },
   };
 };
 

@@ -101,14 +101,14 @@ flowchart TD
 
 | ID | Fitur | Deskripsi | Status |
 |---|---|---|---|
-| FR-00 | Autentikasi | Pengguna dapat mendaftar akun, login, mempertahankan sesi, dan logout; data tugas terpisah per pengguna. | Implemented |
+| FR-00 | Autentikasi | Pengguna dapat mendaftar akun (`@gmail.com` & password kuat min. 8 karakter), login, mempertahankan sesi, dan logout; data tugas terpisah per pengguna. | Implemented |
 | FR-01 | Dashboard | Menampilkan total tugas, belum selesai, selesai, prioritas HIGH, dan persentase progres milik pengguna. | Implemented |
 | FR-02 | Tambah Tugas | Pengguna dapat membuat tugas baru (judul wajib, deskripsi opsional, prioritas wajib, deadline opsional, status default `PENDING`). | Implemented |
 | FR-03 | Daftar Tugas | Menampilkan daftar tugas beserta indikator prioritas, status, deadline, dan penanda terlambat. | Implemented |
 | FR-04 | Detail Tugas | Menampilkan modal detail lengkap tugas termasuk deskripsi, deadline, dan waktu pembuatan. | Implemented |
 | FR-05 | Edit Tugas | Pengguna dapat memperbarui seluruh field tugas yang tersimpan di database. | Implemented |
 | FR-06 | Hapus Tugas | Pengguna dapat menghapus tugas melalui dialog konfirmasi. | Implemented |
-| FR-07 | Status Tugas | Pengguna dapat menandai tugas `PENDING` atau `COMPLETED`. | Implemented |
+| FR-07 | Status & Pilih Massal | Pengguna dapat menandai tugas `PENDING` atau `COMPLETED`, serta memilih beberapa/semua tugas untuk ditandai selesai sekaligus. | Implemented |
 | FR-08 | Prioritas | Pengguna dapat memilih `LOW`, `MEDIUM`, atau `HIGH`. | Implemented |
 | FR-09 | Deadline | Pengguna dapat menetapkan tanggal tenggat (`YYYY-MM-DD`). | Implemented |
 | FR-10 | Pencarian | Pengguna dapat mencari tugas berdasarkan kata kunci judul. | Implemented |
@@ -162,6 +162,7 @@ Base URL lokal: `http://localhost:5000/api`
 | `POST` | `/tasks` | Bearer JWT | Membuat tugas baru milik pengguna | `201` |
 | `PUT` | `/tasks/:id` | Bearer JWT | Memperbarui tugas milik pengguna | `200` |
 | `PATCH` | `/tasks/:id/status` | Bearer JWT | Memperbarui status tugas milik pengguna | `200` |
+| `PATCH` | `/tasks/bulk-status` | Bearer JWT | Memperbarui status banyak tugas terpilih sekaligus | `200` |
 | `DELETE` | `/tasks/:id` | Bearer JWT | Menghapus tugas milik pengguna | `200` |
 
 HTTP Status Code yang digunakan: `200` (OK), `201` (Created), `400` (Bad Request), `401` (Unauthorized), `404` (Not Found), `409` (Conflict / Email Duplikat), dan `500` (Internal Server Error tanpa membocorkan detail internal/credential).

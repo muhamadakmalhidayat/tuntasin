@@ -17,6 +17,8 @@ describe('Component Tests — TaskCard (CT-03 & CT-04)', () => {
     render(
       <TaskCard
         task={sampleTask}
+        selected={false}
+        onToggleSelect={vi.fn()}
         onToggleStatus={vi.fn()}
         onEdit={vi.fn()}
         onDelete={vi.fn()}
@@ -35,13 +37,16 @@ describe('Component Tests — TaskCard (CT-03 & CT-04)', () => {
     expect(screen.getByText(/25 Des 2026/i)).toBeInTheDocument();
   });
 
-  it('CT-04: memanggil callback perubahan status saat pengguna klik tombol selesai', async () => {
+  it('CT-04: tombol lingkaran memilih tugas (onToggleSelect) dan tombol Tandai Selesai memanggil onToggleStatus', async () => {
     const user = userEvent.setup();
+    const handleToggleSelect = vi.fn();
     const handleToggleStatus = vi.fn();
 
     render(
       <TaskCard
         task={sampleTask}
+        selected={false}
+        onToggleSelect={handleToggleSelect}
         onToggleStatus={handleToggleStatus}
         onEdit={vi.fn()}
         onDelete={vi.fn()}
@@ -49,8 +54,13 @@ describe('Component Tests — TaskCard (CT-03 & CT-04)', () => {
       />
     );
 
-    await user.click(screen.getByRole('button', { name: /Tandai Selesai/i }));
+    const selectCheckbox = screen.getByRole('checkbox', {
+      name: /Pilih tugas Mengerjakan tugas pengujian perangkat lunak/i,
+    });
+    await user.click(selectCheckbox);
+    expect(handleToggleSelect).toHaveBeenCalledWith(1);
 
+    await user.click(screen.getByRole('button', { name: /Tandai Selesai/i }));
     expect(handleToggleStatus).toHaveBeenCalledTimes(1);
     expect(handleToggleStatus).toHaveBeenCalledWith(sampleTask);
   });
@@ -64,6 +74,8 @@ describe('Component Tests — TaskCard (CT-03 & CT-04)', () => {
     render(
       <TaskCard
         task={{ ...sampleTask, status: 'COMPLETED', due_date: null }}
+        selected={true}
+        onToggleSelect={vi.fn()}
         onToggleStatus={vi.fn()}
         onEdit={onEdit}
         onDelete={onDelete}
@@ -73,6 +85,7 @@ describe('Component Tests — TaskCard (CT-03 & CT-04)', () => {
 
     expect(screen.getByText('COMPLETED')).toBeInTheDocument();
     expect(screen.getByText('Tanpa tenggat waktu')).toBeInTheDocument();
+    expect(screen.getByRole('checkbox')).toBeChecked();
 
     await user.click(screen.getByRole('button', { name: /Lihat detail/i }));
     await user.click(screen.getByRole('button', { name: /^Edit /i }));

@@ -18,8 +18,8 @@ describe('Backend Integration Tests — Tuntasin REST API (IT-01 s.d. IT-10)', (
 
     const registerRes = await request(app).post('/api/auth/register').send({
       name: 'Tester Tuntasin',
-      email: 'tester@tuntasin.app',
-      password: 'password123',
+      email: 'tester@gmail.com',
+      password: 'Password123!',
     });
     authToken = registerRes.body.data.token;
     userId = registerRes.body.data.user.id;

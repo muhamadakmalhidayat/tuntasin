@@ -96,6 +96,34 @@ export const updateTaskStatus = async (userId, id, status) => {
   return serializeTask(task);
 };
 
+export const bulkUpdateTaskStatus = async (userId, ids, status) => {
+  const [updatedCount] = await Task.update(
+    { status },
+    {
+      where: {
+        user_id: userId,
+        id: { [Op.in]: ids },
+      },
+    }
+  );
+
+  const updatedTasks = await Task.findAll({
+    where: {
+      user_id: userId,
+      id: { [Op.in]: ids },
+    },
+    order: [
+      ['created_at', 'DESC'],
+      ['id', 'DESC'],
+    ],
+  });
+
+  return {
+    updatedCount,
+    tasks: updatedTasks.map(serializeTask),
+  };
+};
+
 export const deleteTask = async (userId, id) => {
   const task = await Task.findOne({ where: { id, user_id: userId } });
   if (!task) {

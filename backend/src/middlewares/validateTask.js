@@ -1,5 +1,6 @@
 import {
   parsePositiveIntegerId,
+  validateBulkStatusPayload,
   validateFilterQuery,
   validateStatusPayload,
   validateTaskPayload,
@@ -43,6 +44,17 @@ export const validateUpdateTaskBody = (req, _res, next) => {
 
 export const validateUpdateStatusBody = (req, _res, next) => {
   const { isValid, errors, sanitized } = validateStatusPayload(req.body);
+
+  if (!isValid) {
+    return next(new AppError(400, errors[0], errors));
+  }
+
+  req.validatedBody = sanitized;
+  return next();
+};
+
+export const validateBulkStatusBody = (req, _res, next) => {
+  const { isValid, errors, sanitized } = validateBulkStatusPayload(req.body);
 
   if (!isValid) {
     return next(new AppError(400, errors[0], errors));

@@ -86,6 +86,23 @@ export const updateTaskStatus = async (req, res, next) => {
   }
 };
 
+export const bulkUpdateTaskStatus = async (req, res, next) => {
+  try {
+    const result = await taskService.bulkUpdateTaskStatus(
+      req.user.id,
+      req.validatedBody.ids,
+      req.validatedBody.status
+    );
+    return res.status(200).json({
+      success: true,
+      message: `${result.updatedCount} tugas berhasil diperbarui`,
+      data: result,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
 export const deleteTask = async (req, res, next) => {
   try {
     const result = await taskService.deleteTask(req.user.id, req.taskId);

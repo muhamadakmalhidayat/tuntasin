@@ -67,7 +67,7 @@ export default function TaskForm({
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="space-y-5 rounded-2xl bg-white p-6 shadow-xl"
+      className="animate-modal-in space-y-5 rounded-2xl bg-white p-5 shadow-2xl sm:p-6"
     >
       <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
         <div>
@@ -230,7 +230,7 @@ export default function TaskForm({
             type="button"
             onClick={onCancel}
             disabled={isSubmitting}
-            className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+            className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition-all duration-150 hover:bg-slate-50 active:scale-[0.97] disabled:opacity-50"
           >
             Batal
           </button>
@@ -238,7 +238,7 @@ export default function TaskForm({
         <button
           type="submit"
           disabled={isSubmitting}
-          className="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-indigo-600/20 transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-60"
+          className="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-indigo-600/20 transition-all duration-150 hover:bg-indigo-700 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 active:scale-[0.97] disabled:opacity-60"
         >
           {isSubmitting
             ? 'Menyimpan...'

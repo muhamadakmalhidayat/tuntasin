@@ -36,11 +36,11 @@ export default function TaskDetailModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="task-detail-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm"
+      className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl"
+        className="animate-modal-in max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
@@ -123,7 +123,7 @@ export default function TaskDetailModal({
           <button
             type="button"
             onClick={() => onToggleStatus(task)}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold transition ${
+            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold transition-all duration-150 active:scale-[0.97] ${
               isCompleted
                 ? 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 : 'bg-emerald-600 text-white hover:bg-emerald-700'
@@ -137,7 +137,7 @@ export default function TaskDetailModal({
             <button
               type="button"
               onClick={() => onEdit(task)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-100"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-sm font-semibold text-indigo-700 transition-all duration-150 hover:bg-indigo-100 active:scale-[0.97]"
             >
               <Pencil className="h-4 w-4" aria-hidden="true" />
               <span>Edit</span>
@@ -145,7 +145,7 @@ export default function TaskDetailModal({
             <button
               type="button"
               onClick={() => onDelete(task)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-sm font-semibold text-rose-700 transition hover:bg-rose-100"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-sm font-semibold text-rose-700 transition-all duration-150 hover:bg-rose-100 active:scale-[0.97]"
             >
               <Trash2 className="h-4 w-4" aria-hidden="true" />
               <span>Hapus</span>

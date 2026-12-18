@@ -63,7 +63,7 @@ export default function Dashboard({
             <div
               key={card.id}
               data-testid={`stat-card-${card.id}`}
-              className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-soft transition hover:border-slate-300/90 sm:p-5"
+              className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300/90 hover:shadow-md sm:p-5"
             >
               <div className="flex items-start justify-between gap-2">
                 <div>

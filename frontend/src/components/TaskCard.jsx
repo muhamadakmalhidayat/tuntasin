@@ -31,7 +31,7 @@ export default function TaskCard({
   return (
     <article
       data-testid={`task-card-${task.id}`}
-      className={`group rounded-2xl border bg-white p-4 shadow-soft transition sm:p-5 ${
+      className={`animate-card-in group rounded-2xl border bg-white p-4 shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md sm:p-5 ${
         isCompleted
           ? 'border-emerald-200/70 bg-emerald-50/20'
           : overdue
@@ -51,7 +51,7 @@ export default function TaskCard({
               : `Tandai tugas ${task.title} selesai`
           }
           title={isCompleted ? 'Tandai belum selesai' : 'Tandai selesai'}
-          className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-50 ${
+          className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-all duration-150 hover:scale-110 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 active:scale-90 disabled:opacity-50 ${
             isCompleted
               ? 'text-emerald-600 hover:text-emerald-700'
               : 'text-slate-300 hover:text-indigo-600'
@@ -127,12 +127,12 @@ export default function TaskCard({
               )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex w-full flex-wrap items-center gap-1.5 sm:w-auto">
               <button
                 type="button"
                 onClick={() => onToggleStatus(task)}
                 disabled={isUpdating}
-                className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition disabled:opacity-50 ${
+                className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all duration-150 active:scale-95 disabled:opacity-50 ${
                   isCompleted
                     ? 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                     : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
@@ -146,7 +146,7 @@ export default function TaskCard({
                   type="button"
                   onClick={() => onViewDetail(task)}
                   aria-label={`Lihat detail ${task.title}`}
-                  className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+                  className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition-all duration-150 hover:bg-slate-100 hover:text-slate-900 active:scale-95"
                 >
                   <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Detail</span>
@@ -157,7 +157,7 @@ export default function TaskCard({
                 type="button"
                 onClick={() => onEdit(task)}
                 aria-label={`Edit ${task.title}`}
-                className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-indigo-600 transition hover:bg-indigo-50"
+                className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-indigo-600 transition-all duration-150 hover:bg-indigo-50 active:scale-95"
               >
                 <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Edit</span>
@@ -167,7 +167,7 @@ export default function TaskCard({
                 type="button"
                 onClick={() => onDelete(task)}
                 aria-label={`Hapus ${task.title}`}
-                className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-50"
+                className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-rose-600 transition-all duration-150 hover:bg-rose-50 active:scale-95"
               >
                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Hapus</span>

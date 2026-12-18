@@ -14,7 +14,7 @@ describe('Frontend Unit Tests — authUtils', () => {
 
   it('memvalidasi input login dengan benar', () => {
     expect(
-      validateLoginInput({ email: 'akmal@example.com', password: 'secret' })
+      validateLoginInput({ email: 'raka@example.com', password: 'secret' })
         .isValid
     ).toBe(true);
 
@@ -27,8 +27,8 @@ describe('Frontend Unit Tests — authUtils', () => {
   it('memvalidasi input registrasi termasuk kecocokan konfirmasi password', () => {
     expect(
       validateRegisterInput({
-        name: 'Muhamad Akmal',
-        email: 'akmal@example.com',
+        name: 'Raka Pratama',
+        email: 'raka@example.com',
         password: 'password123',
         confirmPassword: 'password123',
       }).isValid
@@ -59,7 +59,7 @@ describe('Frontend Unit Tests — authUtils', () => {
 
     const longName = validateRegisterInput({
       name: 'A'.repeat(101),
-      email: 'akmal@example.com',
+      email: 'raka@example.com',
       password: 'password123',
       confirmPassword: 'password123',
     });
@@ -72,12 +72,12 @@ describe('Frontend Unit Tests — authUtils', () => {
 
     saveStoredAuth({
       token: 'jwt-token-123',
-      user: { id: 1, name: 'Akmal', email: 'akmal@example.com' },
+      user: { id: 1, name: 'Raka', email: 'raka@example.com' },
     });
 
     expect(getStoredAuth()).toEqual({
       token: 'jwt-token-123',
-      user: { id: 1, name: 'Akmal', email: 'akmal@example.com' },
+      user: { id: 1, name: 'Raka', email: 'raka@example.com' },
     });
 
     clearStoredAuth();

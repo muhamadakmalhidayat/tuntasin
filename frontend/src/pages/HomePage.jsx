@@ -267,7 +267,7 @@ export default function HomePage({ user = null, onLogout = null }) {
           role="dialog"
           aria-modal="true"
           aria-label={editingTask ? 'Form Edit Tugas' : 'Form Tambah Tugas'}
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/50 p-4 backdrop-blur-sm"
+          className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/50 p-4 backdrop-blur-sm"
           onClick={handleCloseForm}
         >
           <div

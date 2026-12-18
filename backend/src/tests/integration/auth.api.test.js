@@ -20,8 +20,8 @@ describe('Backend Integration Tests — Autentikasi & Isolasi Data Pengguna', ()
 
   it('register membuat pengguna baru dan mengembalikan token JWT + profil aman (201)', async () => {
     const res = await request(app).post('/api/auth/register').send({
-      name: 'Muhamad Akmal',
-      email: 'akmal@example.com',
+      name: 'Raka Pratama',
+      email: 'raka@example.com',
       password: 'password123',
     });
 
@@ -29,22 +29,22 @@ describe('Backend Integration Tests — Autentikasi & Isolasi Data Pengguna', ()
     expect(res.body.success).toBe(true);
     expect(res.body.data.token).toBeTypeOf('string');
     expect(res.body.data.user).toMatchObject({
-      name: 'Muhamad Akmal',
-      email: 'akmal@example.com',
+      name: 'Raka Pratama',
+      email: 'raka@example.com',
     });
     expect(res.body.data.user.password_hash).toBeUndefined();
   });
 
   it('register menolak email yang sudah terdaftar dengan status 409', async () => {
     await request(app).post('/api/auth/register').send({
-      name: 'Akmal Satu',
-      email: 'akmal@example.com',
+      name: 'Raka Satu',
+      email: 'raka@example.com',
       password: 'password123',
     });
 
     const duplicateRes = await request(app).post('/api/auth/register').send({
-      name: 'Akmal Dua',
-      email: 'AKMAL@example.com',
+      name: 'Raka Dua',
+      email: 'RAKA@example.com',
       password: 'password456',
     });
 

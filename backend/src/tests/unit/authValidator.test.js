@@ -8,22 +8,22 @@ import {
 
 describe('Backend Unit Tests — Auth Validator', () => {
   it('menormalisasi email ke huruf kecil dan tanpa spasi', () => {
-    expect(normalizeEmail('  Akmal@Example.COM  ')).toBe('akmal@example.com');
-    expect(isValidEmail('akmal@example.com')).toBe(true);
+    expect(normalizeEmail('  Raka@Example.COM  ')).toBe('raka@example.com');
+    expect(isValidEmail('raka@example.com')).toBe(true);
     expect(isValidEmail('bukan-email')).toBe(false);
   });
 
   it('menerima payload registrasi yang valid', () => {
     const result = validateRegisterPayload({
-      name: '  Muhamad Akmal  ',
-      email: 'Akmal@Email.com',
+      name: '  Raka Pratama  ',
+      email: 'Raka@Email.com',
       password: 'password123',
     });
 
     expect(result.isValid).toBe(true);
     expect(result.sanitized).toEqual({
-      name: 'Muhamad Akmal',
-      email: 'akmal@email.com',
+      name: 'Raka Pratama',
+      email: 'raka@email.com',
       password: 'password123',
     });
   });
@@ -41,7 +41,7 @@ describe('Backend Unit Tests — Auth Validator', () => {
 
   it('memvalidasi payload login dengan benar', () => {
     expect(
-      validateLoginPayload({ email: 'akmal@email.com', password: 'secret' })
+      validateLoginPayload({ email: 'raka@email.com', password: 'secret' })
         .isValid
     ).toBe(true);
 

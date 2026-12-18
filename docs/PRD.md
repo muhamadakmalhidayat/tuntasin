@@ -1,16 +1,15 @@
 # Product Requirements Document (PRD)
-# Tuntasin (implementasi spesifikasi TaskFlow) — Aplikasi Manajemen Tugas Harian
-
-> **Catatan Penamaan Produk:** Dokumen ini mengacu pada spesifikasi PRD *TaskFlow* v1.0 dan diimplementasikan dengan nama produk resmi **Tuntasin** (`C:\tuntasin-app`). Nama **Tuntasin** dipilih agar relevan, mudah diingat, dan dekat dengan target pengguna utama (mahasiswa, pelajar, dan pengguna umum di Indonesia) dengan semangat *"Catat, Prioritaskan, Tuntaskan"*. Seluruh kebutuhan fungsional, arsitektur, struktur tabel, endpoint REST API, pengujian Vitest, serta kesiapan deployment Railway mengikuti PRD secara penuh.
+# Tuntasin — Aplikasi Manajemen Tugas Harian
 
 | Informasi | Keterangan |
 |---|---|
-| Nama Produk | **Tuntasin** *(spesifikasi awal: TaskFlow)* |
+| Nama Produk | **Tuntasin** |
+| Tagline | *Catat, Prioritaskan, Tuntaskan* |
 | Jenis Produk | Aplikasi web manajemen tugas harian |
-| Versi Dokumen | 1.0 |
-| Status | Implemented (MVP) |
+| Versi Dokumen | 1.1 (Diperbarui sesuai implementasi final) |
+| Status | Implemented |
 | Tanggal | 18 Desember 2026 |
-| Target Rilis | MVP (Minimum Viable Product) |
+| Target Rilis | MVP + Autentikasi Pengguna |
 
 ---
 
@@ -20,26 +19,39 @@
 
 Mahasiswa, pelajar, dan individu sering memiliki berbagai tugas serta aktivitas yang perlu diselesaikan. Pengelolaan tugas secara manual dapat menyebabkan tugas terlupakan, kesulitan menentukan prioritas, dan kurangnya pemantauan terhadap progres penyelesaian.
 
-**Tuntasin** merupakan aplikasi manajemen tugas harian berbasis web yang dirancang untuk membantu pengguna mencatat, mengelola, memprioritaskan, dan memantau tugas melalui antarmuka yang sederhana dan mudah digunakan.
-
-Aplikasi dikembangkan sebagai MVP dengan ruang lingkup yang terukur agar proses implementasi, pengujian perangkat lunak menggunakan Vitest, integrasi GitHub, dan deployment ke Railway dapat dilakukan secara efektif.
+**Tuntasin** merupakan aplikasi manajemen tugas harian berbasis web yang dirancang untuk membantu pengguna mencatat, mengelola, memprioritaskan, dan memantau tugas melalui antarmuka yang responsif, modern, dan mudah digunakan—dilengkapi sistem autentikasi pengguna agar data tugas setiap pengguna terpisah dan aman.
 
 ### 1.2 Tujuan Produk
 
-1. Memudahkan pengguna mencatat tugas harian.
-2. Memungkinkan pengguna melihat, menambahkan, mengubah, dan menghapus tugas.
-3. Memungkinkan pengguna mengatur prioritas dan tenggat waktu tugas.
-4. Memudahkan pengguna memantau status penyelesaian tugas.
-5. Menyediakan pencarian dan filter tugas.
-6. Menampilkan ringkasan tugas melalui dashboard.
-7. Menyediakan kode yang dapat diuji menggunakan Vitest.
-8. Mendukung pengelolaan source code melalui GitHub dan deployment melalui Railway.
+1. Memudahkan pengguna mendaftar, masuk, dan mengelola ruang tugas pribadinya secara terpisah.
+2. Memudahkan pengguna mencatat tugas harian lengkap dengan deskripsi, prioritas, dan tenggat waktu.
+3. Memungkinkan pengguna melihat, menambahkan, melihat detail, mengubah, menandai selesai, dan menghapus tugas.
+4. Menyediakan pencarian berdasarkan judul serta filter berdasarkan status dan prioritas secara bersamaan.
+5. Menampilkan ringkasan statistik dan progres penyelesaian tugas melalui dashboard.
+6. Menyediakan kode yang teruji secara otomatis menggunakan Vitest, React Testing Library, dan Supertest.
+7. Mendukung pengelolaan source code melalui GitHub dan deployment melalui Railway.
 
-### 1.3 Ruang Lingkup MVP
+### 1.3 Ruang Lingkup Aplikasi
 
-**Termasuk:** Dashboard ringkasan tugas, CRUD tugas, prioritas (`LOW`/`MEDIUM`/`HIGH`), deadline (`DATE`), status (`PENDING`/`COMPLETED`), pencarian berdasarkan judul, filter status & prioritas (termasuk kombinasi), PostgreSQL + Sequelize, REST API Express, Vitest + React Testing Library + Supertest, GitHub, dan Railway.
+**Termasuk dalam ruang lingkup:**
 
-**Tidak termasuk:** Autentikasi/registrasi pengguna, kolaborasi multi-pengguna, notifikasi email/push, kalender eksternal, AI, aplikasi mobile native, pembayaran/subscription.
+- Autentikasi pengguna: Registrasi akun baru (`POST /api/auth/register`), Login (`POST /api/auth/login`), verifikasi sesi JWT (`GET /api/auth/me`), dan Logout.
+- Isolasi data tugas dan statistik dashboard per pengguna (`user_id`).
+- Dashboard ringkasan tugas (Total, Belum Selesai, Selesai, Prioritas Tinggi, dan Progress Bar).
+- CRUD tugas (Create, Read, Update, Delete dengan dialog konfirmasi) & Modal Detail Tugas.
+- Pengaturan prioritas (`LOW`, `MEDIUM`, `HIGH`), deadline (`DATE`), dan status (`PENDING`, `COMPLETED`).
+- Pencarian berdasarkan judul serta filter status dan prioritas (dapat digabung) + tombol Reset.
+- Antarmuka responsif (desktop & mobile), animasi micro-interaction, dan notifikasi toast modern.
+- Penyimpanan persisten pada PostgreSQL melalui Sequelize ORM.
+- Pengujian otomatis (unit, component, dan integration testing) menggunakan Vitest.
+- Kesiapan deployment ke Railway & CI GitHub Actions.
+
+**Tidak termasuk dalam ruang lingkup:**
+
+- Kolaborasi atau pembagian tugas antar pengguna.
+- Notifikasi email atau push notification.
+- Integrasi kalender eksternal.
+- Fitur AI, aplikasi mobile native, atau pembayaran/subscription.
 
 ---
 
@@ -47,72 +59,136 @@ Aplikasi dikembangkan sebagai MVP dengan ruang lingkup yang terukur agar proses 
 
 - **Mahasiswa:** Mencatat tugas kuliah, deadline, dan aktivitas akademik.
 - **Pelajar:** Mengelola tugas sekolah dan kegiatan belajar.
-- **Pengguna umum:** Mengatur aktivitas dan pekerjaan harian secara sederhana.
+- **Pengguna umum:** Mengatur aktivitas dan pekerjaan harian secara sederhana dan terstruktur.
 
 ---
 
 ## 3. Teknologi yang Digunakan
 
-- **Frontend:** React.js, Vite, Tailwind CSS, Lucide Icons
-- **Backend:** Node.js, Express.js, Sequelize ORM, `pg`, `pg-hstore`, `cors`, `helmet`, `dotenv`
-- **Database:** PostgreSQL (`taskflow_db`, tabel `tasks`)
-- **Testing:** Vitest, React Testing Library, Supertest, `@vitest/coverage-v8`, `pg-mem` (fallback DB testing terisolasi)
-- **Version Control & Deployment:** Git, GitHub, Railway
-
----
-
-## 4. Kebutuhan Fungsional (FR-01 s.d. FR-12)
-
-| ID | Fitur | Status |
+| Komponen | Teknologi | Keterangan |
 |---|---|---|
-| FR-01 | Dashboard ringkasan (total, belum selesai, selesai, prioritas HIGH) | Diimplementasikan |
-| FR-02 | Tambah Tugas | Diimplementasikan |
-| FR-03 | Daftar Tugas | Diimplementasikan |
-| FR-04 | Detail Tugas (modal detail lengkap) | Diimplementasikan |
-| FR-05 | Edit Tugas | Diimplementasikan |
-| FR-06 | Hapus Tugas (dengan dialog konfirmasi) | Diimplementasikan |
-| FR-07 | Status Tugas (`PENDING` / `COMPLETED`) | Diimplementasikan |
-| FR-08 | Prioritas (`LOW` / `MEDIUM` / `HIGH`) | Diimplementasikan |
-| FR-09 | Deadline (`YYYY-MM-DD`, opsional) | Diimplementasikan |
-| FR-10 | Pencarian berdasarkan judul | Diimplementasikan |
-| FR-11 | Filter Status | Diimplementasikan |
-| FR-12 | Filter Prioritas | Diimplementasikan |
+| Frontend | React.js (v18) | Antarmuka web interaktif berbasis komponen. |
+| Build Tool | Vite (v6) | Development server cepat dan production bundler. |
+| Styling & Ikon | Tailwind CSS, Lucide React | Tampilan responsif dengan animasi modern. |
+| Backend | Node.js, Express.js | REST API sisi server dengan middleware modular. |
+| Keamanan & Auth | `bcryptjs`, `jsonwebtoken`, `helmet`, `cors` | Hashing password, autentikasi JWT, dan proteksi HTTP headers. |
+| Database & ORM | PostgreSQL, Sequelize, `pg`, `pg-hstore` | Penyimpanan relasional persisten (`users` & `tasks`). |
+| Testing | Vitest, React Testing Library, Supertest, `pg-mem` | Unit, component, dan API integration testing terisolasi. |
+| Version Control & CI | Git, GitHub, GitHub Actions | Pengelolaan source code dan automated test pipeline. |
+| Deployment | Railway | Hosting Frontend, Backend, dan PostgreSQL service. |
 
 ---
 
-## 5. Struktur Database (`tasks`)
+## 4. Arsitektur Sistem
 
-| Field | Tipe PostgreSQL | Constraint |
-|---|---|---|
-| `id` | `INTEGER` | `PRIMARY KEY, GENERATED ALWAYS AS IDENTITY` |
-| `title` | `VARCHAR(150)` | `NOT NULL, CHECK (LENGTH(TRIM(title)) > 0)` |
-| `description` | `TEXT` | `NULL` |
-| `priority` | `VARCHAR(10)` | `NOT NULL, CHECK (priority IN ('LOW', 'MEDIUM', 'HIGH'))` |
-| `due_date` | `DATE` | `NULL` |
-| `status` | `VARCHAR(10)` | `NOT NULL, CHECK (status IN ('PENDING', 'COMPLETED'))` |
-| `created_at` | `TIMESTAMP` | `NOT NULL` |
-| `updated_at` | `TIMESTAMP` | `NOT NULL` |
+```mermaid
+flowchart TD
+    U["Pengguna"] --> FE["Frontend React + Vite + Tailwind"]
+    FE --> AUTH["AuthPage (Login / Register)"]
+    FE --> API["REST API + JWT Bearer"]
+    API --> BE["Backend Node.js + Express"]
+    BE --> MW["Auth & Validation Middleware"]
+    MW --> ORM["Sequelize ORM"]
+    ORM --> DB[("PostgreSQL (users & tasks)")]
+
+    FE --> FTEST["Vitest + React Testing Library"]
+    BE --> BTEST["Vitest + Supertest"]
+```
 
 ---
 
-## 6. Endpoint REST API
+## 5. Kebutuhan Fungsional
+
+| ID | Fitur | Deskripsi | Status |
+|---|---|---|---|
+| FR-00 | Autentikasi | Pengguna dapat mendaftar akun, login, mempertahankan sesi, dan logout; data tugas terpisah per pengguna. | Implemented |
+| FR-01 | Dashboard | Menampilkan total tugas, belum selesai, selesai, prioritas HIGH, dan persentase progres milik pengguna. | Implemented |
+| FR-02 | Tambah Tugas | Pengguna dapat membuat tugas baru (judul wajib, deskripsi opsional, prioritas wajib, deadline opsional, status default `PENDING`). | Implemented |
+| FR-03 | Daftar Tugas | Menampilkan daftar tugas beserta indikator prioritas, status, deadline, dan penanda terlambat. | Implemented |
+| FR-04 | Detail Tugas | Menampilkan modal detail lengkap tugas termasuk deskripsi, deadline, dan waktu pembuatan. | Implemented |
+| FR-05 | Edit Tugas | Pengguna dapat memperbarui seluruh field tugas yang tersimpan di database. | Implemented |
+| FR-06 | Hapus Tugas | Pengguna dapat menghapus tugas melalui dialog konfirmasi. | Implemented |
+| FR-07 | Status Tugas | Pengguna dapat menandai tugas `PENDING` atau `COMPLETED`. | Implemented |
+| FR-08 | Prioritas | Pengguna dapat memilih `LOW`, `MEDIUM`, atau `HIGH`. | Implemented |
+| FR-09 | Deadline | Pengguna dapat menetapkan tanggal tenggat (`YYYY-MM-DD`). | Implemented |
+| FR-10 | Pencarian | Pengguna dapat mencari tugas berdasarkan kata kunci judul. | Implemented |
+| FR-11 | Filter Status | Pengguna dapat memfilter tugas berdasarkan `PENDING` atau `COMPLETED`. | Implemented |
+| FR-12 | Filter Prioritas | Pengguna dapat memfilter tugas berdasarkan `LOW`, `MEDIUM`, atau `HIGH` (dapat digabung dengan filter status & pencarian). | Implemented |
+
+---
+
+## 6. Struktur Database PostgreSQL
+
+### 6.1 Tabel `users`
+
+| Field | Tipe PostgreSQL | Constraint | Deskripsi |
+|---|---|---|---|
+| `id` | `INTEGER` | `PRIMARY KEY, GENERATED ALWAYS AS IDENTITY` | ID pengguna unik. |
+| `name` | `VARCHAR(100)` | `NOT NULL, CHECK (LENGTH(TRIM(name)) >= 2)` | Nama lengkap pengguna. |
+| `email` | `VARCHAR(150)` | `NOT NULL, UNIQUE` | Alamat email pengguna (lowercase). |
+| `password_hash` | `VARCHAR(255)` | `NOT NULL` | Hash password menggunakan `bcryptjs`. |
+| `created_at` | `TIMESTAMP` | `NOT NULL` | Waktu pendaftaran. |
+| `updated_at` | `TIMESTAMP` | `NOT NULL` | Waktu pembaruan. |
+
+### 6.2 Tabel `tasks`
+
+| Field | Tipe PostgreSQL | Constraint | Deskripsi |
+|---|---|---|---|
+| `id` | `INTEGER` | `PRIMARY KEY, GENERATED ALWAYS AS IDENTITY` | ID tugas unik. |
+| `user_id` | `INTEGER` | `NULL, REFERENCES users(id) ON DELETE CASCADE` | Pemilik tugas. |
+| `title` | `VARCHAR(150)` | `NOT NULL, CHECK (LENGTH(TRIM(title)) > 0)` | Judul tugas (maks 150 karakter). |
+| `description` | `TEXT` | `NULL` | Deskripsi tugas. |
+| `priority` | `VARCHAR(10)` | `NOT NULL, CHECK (priority IN ('LOW', 'MEDIUM', 'HIGH'))` | Prioritas tugas. |
+| `due_date` | `DATE` | `NULL` | Tanggal deadline. |
+| `status` | `VARCHAR(10)` | `NOT NULL, CHECK (status IN ('PENDING', 'COMPLETED'))` | Status tugas. |
+| `created_at` | `TIMESTAMP` | `NOT NULL` | Waktu pembuatan. |
+| `updated_at` | `TIMESTAMP` | `NOT NULL` | Waktu pembaruan. |
+
+---
+
+## 7. Spesifikasi REST API
 
 Base URL lokal: `http://localhost:5000/api`
 
-- `GET /tasks` — Mengambil daftar tugas (mendukung `?search=&status=&priority=`) — `200`
-- `GET /tasks/stats` — Mengambil statistik dashboard dari database — `200`
-- `GET /tasks/:id` — Mengambil detail tugas — `200` / `400` / `404`
-- `POST /tasks` — Membuat tugas baru — `201` / `400`
-- `PUT /tasks/:id` — Memperbarui tugas — `200` / `400` / `404`
-- `PATCH /tasks/:id/status` — Memperbarui status tugas — `200` / `400` / `404`
-- `DELETE /tasks/:id` — Menghapus tugas — `200` / `400` / `404`
-- `GET /health` — Memeriksa kesehatan backend — `200`
+| Method | Endpoint | Autentikasi | Fungsi | Status Sukses |
+|---|---|---|---|---|
+| `GET` | `/health` | Publik | Memeriksa kesehatan backend & koneksi database | `200` |
+| `POST` | `/auth/register` | Publik | Mendaftarkan akun baru & mengembalikan token JWT | `201` |
+| `POST` | `/auth/login` | Publik | Autentikasi pengguna & mengembalikan token JWT | `200` |
+| `GET` | `/auth/me` | Bearer JWT | Mengambil profil pengguna yang sedang login | `200` |
+| `GET` | `/tasks` | Bearer JWT | Mengambil daftar tugas milik pengguna (`?search=&status=&priority=`) | `200` |
+| `GET` | `/tasks/stats` | Bearer JWT | Mengambil statistik dashboard milik pengguna | `200` |
+| `GET` | `/tasks/:id` | Bearer JWT | Mengambil detail tugas milik pengguna | `200` |
+| `POST` | `/tasks` | Bearer JWT | Membuat tugas baru milik pengguna | `201` |
+| `PUT` | `/tasks/:id` | Bearer JWT | Memperbarui tugas milik pengguna | `200` |
+| `PATCH` | `/tasks/:id/status` | Bearer JWT | Memperbarui status tugas milik pengguna | `200` |
+| `DELETE` | `/tasks/:id` | Bearer JWT | Menghapus tugas milik pengguna | `200` |
+
+HTTP Status Code yang digunakan: `200` (OK), `201` (Created), `400` (Bad Request), `401` (Unauthorized), `404` (Not Found), `409` (Conflict / Email Duplikat), dan `500` (Internal Server Error tanpa membocorkan detail internal/credential).
 
 ---
 
-## 7. Rencana Pengujian (Vitest)
+## 8. Pengujian Otomatis (Vitest)
 
-- **Unit Testing:** `UT-01` s.d. `UT-09` (frontend & backend)
-- **Component Testing:** `CT-01` s.d. `CT-06` (`TaskForm`, `TaskCard`, `DeleteDialog`, `Dashboard`, ditambah `FilterBar`, `TaskList`, `TaskDetailModal`, `Header`, `Toast`)
-- **Integration Testing:** `IT-01` s.d. `IT-10` (Supertest terhadap seluruh endpoint `/api/tasks`, `/api/tasks/stats`, `/api/health` menggunakan PostgreSQL khusus testing `TEST_DATABASE_URL` atau PostgreSQL in-memory terisolasi `pg-mem`)
-- **Target Code Coverage:** ≥ 80% pada business logic utama.
+- **Backend (`backend/src/tests/`):**
+  - Unit Tests (`taskValidator.test.js`, `authValidator.test.js`): validasi tugas, judul, prioritas, status, filter, search, statistik, serta validasi register/login (`17` test).
+  - Integration Tests (`tasks.api.test.js`, `auth.api.test.js`): endpoint CRUD, stats, health, register, login, proteksi token `401`, duplikasi email `409`, serta isolasi data antar pengguna (`15` test).
+- **Frontend (`frontend/src/tests/`):**
+  - Unit Tests (`taskUtils.test.js`, `authUtils.test.js`): validasi form tugas, utilitas tanggal, kalkulasi statistik, filter, serta validasi & penyimpanan sesi auth (`14` test).
+  - Component Tests (`TaskForm`, `TaskCard`, `DeleteDialog`, `Dashboard`, `AuthPage`, `FilterBar`, `TaskList`, `TaskDetailModal`, `Header`, `Toast`): (`20` test).
+- Target code coverage business logic minimal 80% terpenuhi.
+
+---
+
+## 9. Deployment & Environment Variables
+
+### Backend (Railway Service — Root Directory: `backend`)
+- `NODE_ENV=production`
+- `PORT=5000`
+- `DATABASE_URL=${{Postgres.DATABASE_URL}}` *(deteksi SSL otomatis di `env.js` untuk host internal Railway maupun public proxy `*.rlwy.net`)*
+- `JWT_SECRET=<string-acak-yang-kuat>`
+- `JWT_EXPIRES_IN=7d`
+- `FRONTEND_URL=https://domain-frontend-anda.up.railway.app`
+
+### Frontend (Railway Service — Root Directory: `frontend`)
+- `VITE_API_URL=https://domain-backend-anda.up.railway.app/api`

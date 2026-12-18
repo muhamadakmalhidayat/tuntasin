@@ -27,12 +27,12 @@ describe('Component Tests — AuthPage (Login & Register)', () => {
 
     render(<AuthPage onLogin={onLogin} onRegister={vi.fn()} />);
 
-    await user.type(screen.getByLabelText(/Email/i), 'akmal@example.com');
+    await user.type(screen.getByLabelText(/Email/i), 'raka@example.com');
     await user.type(screen.getByLabelText(/^Password$/i), 'password123');
     await user.click(screen.getByRole('button', { name: /Masuk ke Tuntasin/i }));
 
     expect(onLogin).toHaveBeenCalledWith({
-      email: 'akmal@example.com',
+      email: 'raka@example.com',
       password: 'password123',
     });
   });
@@ -45,8 +45,8 @@ describe('Component Tests — AuthPage (Login & Register)', () => {
 
     await user.click(screen.getByRole('tab', { name: /Daftar Akun/i }));
 
-    await user.type(screen.getByLabelText(/Nama Lengkap/i), 'Muhamad Akmal');
-    await user.type(screen.getByLabelText(/Email/i), 'akmal@example.com');
+    await user.type(screen.getByLabelText(/Nama Lengkap/i), 'Raka Pratama');
+    await user.type(screen.getByLabelText(/Email/i), 'raka@example.com');
     await user.type(screen.getByLabelText(/^Password$/i), 'password123');
     await user.type(
       screen.getByLabelText(/Konfirmasi Password/i),
@@ -56,8 +56,8 @@ describe('Component Tests — AuthPage (Login & Register)', () => {
     await user.click(screen.getByRole('button', { name: /Daftar Sekarang/i }));
 
     expect(onRegister).toHaveBeenCalledWith({
-      name: 'Muhamad Akmal',
-      email: 'akmal@example.com',
+      name: 'Raka Pratama',
+      email: 'raka@example.com',
       password: 'password123',
     });
   });
@@ -70,7 +70,7 @@ describe('Component Tests — AuthPage (Login & Register)', () => {
 
     render(<AuthPage onLogin={onLogin} onRegister={vi.fn()} />);
 
-    await user.type(screen.getByLabelText(/Email/i), 'akmal@example.com');
+    await user.type(screen.getByLabelText(/Email/i), 'raka@example.com');
     await user.type(screen.getByLabelText(/^Password$/i), 'salah123');
     await user.click(screen.getByRole('button', { name: /Masuk ke Tuntasin/i }));
 

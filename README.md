@@ -1,29 +1,28 @@
 # Tuntasin — Aplikasi Manajemen Tugas Harian
 
-**Tuntasin** (*Catat, Prioritaskan, Tuntaskan*) adalah aplikasi web manajemen tugas harian berbasis MVP yang dibangun sesuai **Product Requirements Document (PRD)** untuk membantu mahasiswa, pelajar, dan pengguna umum mencatat, memprioritaskan, dan memantau penyelesaian tugas harian.
+**Tuntasin** (*Catat, Prioritaskan, Tuntaskan*) adalah aplikasi web manajemen tugas harian untuk membantu mahasiswa, pelajar, dan pengguna umum mencatat, memprioritaskan, dan memantau penyelesaian aktivitas harian secara terstruktur.
 
 ---
 
-## Fitur Utama (MVP)
+## Fitur Utama
 
-- **Autentikasi Pengguna & Isolasi Data:** Fitur registrasi (`Daftar Akun`), login (`Masuk`), sesi JWT aman, serta pemisahan data tugas dan statistik per pengguna (`user_id`).
-- **Dashboard Statistik (`FR-01`):** Menampilkan total tugas, jumlah belum selesai (`PENDING`), jumlah selesai (`COMPLETED`), jumlah prioritas tinggi (`HIGH`), serta persentase progres penyelesaian langsung dari PostgreSQL.
-- **Manajemen Tugas Lengkap (`FR-02` – `FR-06`):** Tambah tugas, daftar tugas, modal detail tugas, edit tugas, dan hapus tugas dengan dialog konfirmasi.
-- **Status, Prioritas, & Deadline (`FR-07` – `FR-09`):** Ubah status cepat (`PENDING` ↔ `COMPLETED`), prioritas (`LOW`, `MEDIUM`, `HIGH`), serta tenggat waktu opsional dengan indikator keterlambatan.
-- **Pencarian & Filter Gabungan (`FR-10` – `FR-12`):** Cari berdasarkan judul, filter berdasarkan status, filter berdasarkan prioritas, dapat digunakan secara bersamaan, serta tombol reset untuk kembali ke seluruh tugas.
-- **Pengujian Otomatis (Vitest):** Unit test (`UT-01`–`UT-09`), Component test (`CT-01`–`CT-06`), dan API Integration test (`IT-01`–`IT-10`) dengan target code coverage ≥ 80%.
+- **Autentikasi Pengguna:** Daftar akun baru, masuk (login), manajemen sesi berbasis JWT, serta pemisahan data tugas dan statistik untuk setiap pengguna.
+- **Dashboard Statistik:** Ringkasan total tugas, tugas belum selesai, tugas selesai, prioritas tinggi, serta progress bar persentase penyelesaian.
+- **Manajemen Tugas (CRUD):** Tambah tugas, lihat detail tugas, edit tugas, ubah status (`PENDING` ↔ `COMPLETED`), atur prioritas (`LOW`, `MEDIUM`, `HIGH`), tetapkan tenggat waktu dengan penanda keterlambatan, dan hapus tugas dengan dialog konfirmasi.
+- **Pencarian & Filter:** Cari tugas berdasarkan judul serta filter berdasarkan status dan prioritas secara bersamaan.
+- **Antarmuka Modern & Responsif:** Nyaman digunakan di desktop maupun mobile, dilengkapi animasi interaksi ringan dan notifikasi pop-up modern.
 
 ---
 
-## Arsitektur & Teknologi
+## Teknologi yang Digunakan
 
-| Lapisan | Teknologi |
+| Bagian | Teknologi |
 |---|---|
-| Frontend | React 18, Vite 6, Tailwind CSS 3, Lucide React |
-| Backend | Node.js (ESM), Express.js, Helmet, CORS |
-| Database & ORM | PostgreSQL, Sequelize ORM (`pg`, `pg-hstore`) |
-| Testing | Vitest, React Testing Library, Supertest, `@vitest/coverage-v8`, `pg-mem` |
-| Deployment | GitHub & Railway |
+| **Frontend** | React 18, Vite 6, Tailwind CSS 3, Lucide React |
+| **Backend** | Node.js (ESM), Express.js, Helmet, CORS |
+| **Autentikasi** | `bcryptjs` (password hashing), `jsonwebtoken` (JWT) |
+| **Database & ORM** | PostgreSQL, Sequelize ORM (`pg`, `pg-hstore`) |
+| **Testing** | Vitest, React Testing Library, Supertest, `@vitest/coverage-v8`, `pg-mem` |
 
 ---
 
@@ -31,92 +30,51 @@
 
 ```text
 tuntasin-app/
-├── frontend/
-│   ├── src/
-│   │   ├── components/    # Header, Dashboard, FilterBar, TaskForm, TaskList, TaskCard, TaskDetailModal, DeleteDialog, Toast
-│   │   ├── pages/         # HomePage
-│   │   ├── services/      # taskApi (REST client)
-│   │   ├── utils/         # taskUtils (validasi, filter, statistik, format tanggal)
-│   │   └── tests/         # Unit tests & Component tests (Vitest + RTL)
-│   ├── .env.example
-│   ├── railway.json
-│   ├── package.json
-│   └── vite.config.js
-│
-├── backend/
-│   ├── src/
-│   │   ├── config/        # env.js, database.js, schema.sql, syncDb.js, seed.js
-│   │   ├── models/        # Task Sequelize model
-│   │   ├── services/      # Business logic & query database
-│   │   ├── controllers/   # HTTP request/response handler
-│   │   ├── routes/        # /api/health, /api/tasks, /api/tasks/stats
-│   │   ├── middlewares/   # Validasi input & error handler terpusat
-│   │   ├── utils/         # taskValidator
-│   │   └── tests/         # Unit tests & Supertest integration tests
-│   ├── .env.example
-│   ├── railway.json
-│   ├── app.js
-│   ├── server.js
-│   └── package.json
-│
-├── docs/
-│   └── PRD.md
+├── frontend/              # Aplikasi web React + Vite + Tailwind CSS
+├── backend/               # REST API Express + Sequelize + PostgreSQL
+├── docs/PRD.md            # Product Requirements Document
 ├── .github/workflows/ci.yml
-├── .gitignore
-├── package.json
-└── README.md
+└── package.json           # Script runner monorepo
 ```
 
 ---
 
-## Prasyarat
+## Cara Menjalankan di Lokal
 
-- **Node.js** versi 18 atau lebih baru (teruji di Node.js v24)
-- **npm** versi 9+
-- **PostgreSQL** 14+ (lokal atau PostgreSQL service di Railway)
+### Prasyarat
 
----
-
-## Instalasi & Konfigurasi Lokal
+- **Node.js** versi 18 atau lebih baru
+- **npm**
+- **PostgreSQL** (lokal atau PostgreSQL service seperti Railway)
 
 ### 1. Instal Dependensi
 
-Dari folder root `C:\tuntasin-app`:
+Dari folder root proyek:
 
 ```bash
 npm run install:all
 ```
 
-Atau secara terpisah:
+### 2. Konfigurasi Environment Variables
 
-```bash
-cd backend && npm install
-cd ../frontend && npm install
-```
-
-### 2. Siapkan Database PostgreSQL
-
-Buat database PostgreSQL baru bernama `taskflow_db` (sesuai PRD Bagian 6.1):
-
-```sql
-CREATE DATABASE taskflow_db;
-```
-
-*(Opsional)* Anda dapat menjalankan skema SQL langsung dari `backend/src/config/schema.sql`, atau biarkan Sequelize melakukan sinkronisasi otomatis saat server dijalankan.
-
-### 3. Konfigurasi Environment Variables
+Salin file contoh konfigurasi pada `backend` dan `frontend`:
 
 **Backend (`backend/.env`):** salin dari `backend/.env.example`
 
 ```env
 NODE_ENV=development
 PORT=5000
+
+# Opsi 1: Gunakan DATABASE_URL (misalnya dari PostgreSQL lokal atau Railway)
+# DATABASE_URL=postgresql://postgres:password@localhost:5432/taskflow_db
+
+# Opsi 2: Atau gunakan konfigurasi terpisah
 DB_HOST=localhost
 DB_PORT=5432
 DB_NAME=taskflow_db
 DB_USER=postgres
 DB_PASSWORD=postgres
-DB_SSL=false
+
 FRONTEND_URL=http://localhost:5173
 JWT_SECRET=ganti-dengan-jwt-secret-yang-panjang-dan-acak
 JWT_EXPIRES_IN=7d
@@ -128,129 +86,66 @@ JWT_EXPIRES_IN=7d
 VITE_API_URL=http://localhost:5000/api
 ```
 
-> **Penting:** File `.env` sudah masuk ke `.gitignore` dan **tidak boleh** di-commit ke GitHub.
+### 3. Sinkronisasi Database & Isi Data Demo
 
-### 4. Sinkronisasi & Contoh Data (Opsional)
+Pastikan database PostgreSQL sudah tersedia, lalu jalankan:
 
 ```bash
 npm --prefix backend run db:sync
 npm --prefix backend run db:seed
 ```
 
-Perintah `db:seed` akan membuat **akun demo** beserta 3 contoh tugas:
-- **Email:** `demo@tuntasin.app`
-- **Password:** `demo12345`
+### 4. Jalankan Aplikasi
 
-*(Anda juga dapat langsung membuat akun baru kapan saja melalui tab **Daftar Akun** pada halaman login.)*
-
-### 5. Menjalankan Aplikasi Secara Lokal
-
-Buka 2 terminal terpisah:
+Buka dua terminal terpisah:
 
 ```bash
 # Terminal 1 — Backend API (http://localhost:5000)
 npm run dev:backend
 
-# Terminal 2 — Frontend React + Vite (http://localhost:5173)
+# Terminal 2 — Frontend Web (http://localhost:5173)
 npm run dev:frontend
 ```
 
+Buka browser dan akses `http://localhost:5173`.
+
 ---
 
-## Daftar Endpoint REST API
+## Akun Demo untuk Login
 
-Base URL lokal: `http://localhost:5000/api`
+Setelah menjalankan `npm --prefix backend run db:seed`, Anda dapat langsung masuk menggunakan akun demo berikut:
 
-| Method | Endpoint | Fungsi | Status Sukses |
-|---|---|---|---|
-| `GET` | `/health` | Memeriksa kesehatan backend & status koneksi DB | `200` |
-| `POST` | `/auth/register` | Mendaftarkan akun pengguna baru & mengembalikan JWT | `201` |
-| `POST` | `/auth/login` | Login pengguna & mengembalikan JWT | `200` |
-| `GET` | `/auth/me` | Mengambil profil pengguna yang sedang login *(Bearer token)* | `200` |
-| `GET` | `/tasks` | Mengambil daftar tugas milik pengguna *(Bearer token, `?search=&status=&priority=`)* | `200` |
-| `GET` | `/tasks/stats` | Mengambil ringkasan statistik dashboard milik pengguna *(Bearer token)* | `200` |
-| `GET` | `/tasks/:id` | Mengambil detail tugas milik pengguna *(Bearer token)* | `200` |
-| `POST` | `/tasks` | Membuat tugas baru *(Bearer token)* | `201` |
-| `PUT` | `/tasks/:id` | Memperbarui seluruh informasi tugas *(Bearer token)* | `200` |
-| `PATCH` | `/tasks/:id/status` | Mengubah status tugas (`PENDING` / `COMPLETED`) *(Bearer token)* | `200` |
-| `DELETE` | `/tasks/:id` | Menghapus tugas *(Bearer token)* | `200` |
+- **Email:** `demo@tuntasin.app`
+- **Password:** `demo12345`
+
+Anda juga dapat membuat akun baru langsung melalui tab **Daftar Akun** pada halaman login.
 
 ---
 
 ## Menjalankan Pengujian (Vitest)
 
-Seluruh unit test, component test, dan integration test dapat dijalankan dengan perintah berikut:
-
 ```bash
-# Jalankan seluruh pengujian (backend + frontend)
+# Menjalankan seluruh test backend & frontend
 npm test
 
-# Jalankan pengujian beserta laporan code coverage
+# Menjalankan seluruh test beserta laporan code coverage
 npm run test:coverage
-
-# Jalankan hanya backend atau hanya frontend
-npm run test:backend
-npm run test:frontend
 ```
-
-### Isolasi Database untuk Integration Test
-
-- Secara default (`NODE_ENV=test`), integration test backend menggunakan **PostgreSQL in-memory terisolasi (`pg-mem`)** sehingga test dapat langsung berjalan tanpa menyentuh database development atau production.
-- Jika Anda ingin menjalankan integration test terhadap server PostgreSQL khusus testing, set environment variable `TEST_DATABASE_URL`:
-
-```bash
-TEST_DATABASE_URL=postgresql://postgres:password@localhost:5432/taskflow_test_db npm --prefix backend test
-```
-
-> **Jangan pernah** mengarahkan `TEST_DATABASE_URL` ke database production.
 
 ---
 
-## Alur Git & GitHub
+## Daftar Endpoint API
 
-```bash
-git checkout -b feature/nama-fitur
-git add .
-git commit -m "feat: deskripsi perubahan"
-git push -u origin feature/nama-fitur
-```
+Base URL lokal: `http://localhost:5000/api`
 
-Jalankan `npm test` sebelum melakukan merge Pull Request ke branch `main`. Workflow GitHub Actions tersedia pada `.github/workflows/ci.yml`.
-
----
-
-## Deployment ke Railway
-
-Aplikasi ini sudah dilengkapi `backend/railway.json` dan `frontend/railway.json` agar siap di-deploy ke **Railway** dalam satu project dengan 3 service:
-
-### 1. PostgreSQL Service
-- Tambahkan **PostgreSQL** service di Railway Project Anda (misalnya bernama `Postgres`).
-
-### 2. Backend Service
-- Hubungkan repository GitHub Anda ke Railway dan atur **Root Directory** = `backend`.
-- Railway akan menggunakan `backend/railway.json` (`npm start`, healthcheck `/api/health`).
-- Tambahkan **Environment Variables**:
-  ```env
-  NODE_ENV=production
-  PORT=5000
-  DATABASE_URL=${{Postgres.DATABASE_URL}}
-  JWT_SECRET=isi-dengan-string-acak-minimal-32-karakter
-  JWT_EXPIRES_IN=7d
-  FRONTEND_URL=https://your-frontend-domain.up.railway.app
-  ```
-  *(Jika menggunakan koneksi internal `DATABASE_PRIVATE_URL` yang tidak memakai SSL, set `DB_SSL=false`.)*
-
-### 3. Frontend Service
-- Hubungkan repository GitHub yang sama sebagai service kedua dan atur **Root Directory** = `frontend`.
-- Railway akan menggunakan `frontend/railway.json` (`npm run build` lalu `npm start`).
-- Tambahkan **Environment Variable**:
-  ```env
-  VITE_API_URL=https://your-backend-domain.up.railway.app/api
-  ```
-- Setelah Frontend memperoleh domain publik, pastikan nilainya diisikan pada variabel `FRONTEND_URL` di Backend Service agar CORS mengizinkan akses dari frontend.
-
----
-
-## Keamanan & Isolasi Data
-
-Setiap akun pengguna memiliki password yang di-hash menggunakan `bcryptjs`, sesi terautentikasi menggunakan JWT (`jsonwebtoken`), dan seluruh endpoint `/api/tasks` terproteksi sehingga setiap pengguna hanya dapat melihat dan mengelola tugas miliknya sendiri. Pastikan Anda mengatur `JWT_SECRET` yang kuat pada Railway Variables sebelum aplikasi digunakan secara publik.
+- `GET /health` — Status server & koneksi database *(publik)*
+- `POST /auth/register` — Registrasi akun baru *(publik)*
+- `POST /auth/login` — Login akun *(publik)*
+- `GET /auth/me` — Profil pengguna aktif *(Bearer JWT)*
+- `GET /tasks` — Daftar tugas milik pengguna (`?search=&status=&priority=`) *(Bearer JWT)*
+- `GET /tasks/stats` — Statistik dashboard milik pengguna *(Bearer JWT)*
+- `GET /tasks/:id` — Detail tugas *(Bearer JWT)*
+- `POST /tasks` — Tambah tugas *(Bearer JWT)*
+- `PUT /tasks/:id` — Edit tugas *(Bearer JWT)*
+- `PATCH /tasks/:id/status` — Ubah status tugas *(Bearer JWT)*
+- `DELETE /tasks/:id` — Hapus tugas *(Bearer JWT)*

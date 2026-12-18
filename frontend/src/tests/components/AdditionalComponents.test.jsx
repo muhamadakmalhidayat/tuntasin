@@ -136,7 +136,7 @@ describe('Component Tests Tambahan — FilterBar, TaskList, Detail, Header, Toas
       <>
         <Header
           onOpenCreate={onOpenCreate}
-          user={{ name: 'Muhamad Akmal', email: 'akmal@example.com' }}
+          user={{ name: 'Raka Pratama', email: 'raka@example.com' }}
           onLogout={onLogout}
         />
         <Toast
@@ -147,15 +147,26 @@ describe('Component Tests Tambahan — FilterBar, TaskList, Detail, Header, Toas
     );
 
     expect(screen.getByText('Tuntasin')).toBeInTheDocument();
-    expect(screen.getByText('Muhamad Akmal')).toBeInTheDocument();
+    expect(screen.getByText('Raka Pratama')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Tambah Tugas/i }));
     expect(onOpenCreate).toHaveBeenCalledTimes(1);
 
     await user.click(screen.getByRole('button', { name: /Keluar dari akun/i }));
     expect(onLogout).toHaveBeenCalledTimes(1);
 
+    expect(screen.getByText('Berhasil')).toBeInTheDocument();
     expect(screen.getByText('Tugas berhasil ditambahkan')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Tutup notifikasi/i }));
     expect(onCloseToast).toHaveBeenCalledTimes(1);
+
+    const { rerender } = render(
+      <Toast
+        toast={{ message: 'Gagal menyimpan tugas', type: 'error' }}
+        onClose={onCloseToast}
+      />
+    );
+    expect(screen.getByText('Terjadi Kesalahan')).toBeInTheDocument();
+    expect(screen.getByText('Gagal menyimpan tugas')).toBeInTheDocument();
+    rerender(<Toast toast={null} onClose={onCloseToast} />);
   });
 });

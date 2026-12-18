@@ -106,7 +106,7 @@ export default function AuthPage({
         </div>
 
         {/* Kartu Form Auth */}
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-soft sm:p-7">
+        <div className="animate-modal-in rounded-2xl border border-slate-200/80 bg-white p-6 shadow-soft sm:p-7">
           {/* Tab Masuk / Daftar */}
           <div
             role="tablist"
@@ -118,7 +118,7 @@ export default function AuthPage({
               role="tab"
               aria-selected={!isRegister}
               onClick={() => switchMode('login')}
-              className={`rounded-lg py-2 text-sm font-semibold transition ${
+              className={`rounded-lg py-2 text-sm font-semibold transition-all duration-150 active:scale-[0.98] ${
                 !isRegister
                   ? 'bg-white text-indigo-600 shadow-sm'
                   : 'text-slate-600 hover:text-slate-900'
@@ -131,7 +131,7 @@ export default function AuthPage({
               role="tab"
               aria-selected={isRegister}
               onClick={() => switchMode('register')}
-              className={`rounded-lg py-2 text-sm font-semibold transition ${
+              className={`rounded-lg py-2 text-sm font-semibold transition-all duration-150 active:scale-[0.98] ${
                 isRegister
                   ? 'bg-white text-indigo-600 shadow-sm'
                   : 'text-slate-600 hover:text-slate-900'
@@ -181,7 +181,7 @@ export default function AuthPage({
                     autoComplete="name"
                     value={formData.name}
                     onChange={(e) => handleChange('name', e.target.value)}
-                    placeholder="Contoh: Muhamad Akmal"
+                    placeholder="Contoh: Raka Pratama"
                     aria-invalid={Boolean(errors.name)}
                     className={`w-full rounded-xl border py-2.5 pl-10 pr-3.5 text-sm text-slate-900 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 ${
                       errors.name
@@ -324,7 +324,7 @@ export default function AuthPage({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-indigo-600/20 transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-60"
+              className="w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-indigo-600/20 transition-all duration-150 hover:bg-indigo-700 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 active:scale-[0.97] disabled:opacity-60"
             >
               {isSubmitting
                 ? 'Memproses...'

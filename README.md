@@ -137,6 +137,12 @@ npm --prefix backend run db:sync
 npm --prefix backend run db:seed
 ```
 
+Perintah `db:seed` akan membuat **akun demo** beserta 3 contoh tugas:
+- **Email:** `demo@tuntasin.app`
+- **Password:** `demo12345`
+
+*(Anda juga dapat langsung membuat akun baru kapan saja melalui tab **Daftar Akun** pada halaman login.)*
+
 ### 5. Menjalankan Aplikasi Secara Lokal
 
 Buka 2 terminal terpisah:
